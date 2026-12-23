@@ -24,14 +24,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Server.java - Zero-Dependency Pure Java HTTP + RFC 6455 WebSocket Server
+ * Server.java - Pure Java HTTP + RFC 6455 WebSocket Server for CineBook
  *
  * Serves the HTML/CSS/JavaScript frontend (index.html, style.css, app.js, assets/*)
- * and streams live JSON concurrency events from TheaterKernel.java over WebSockets
+ * and broadcasts live seat booking updates from BookingService.java over WebSockets
  * on the same port (default: http://localhost:8765/ and ws://localhost:8765/).
  *
  * Compile & Run:
- *   javac TheaterKernel.java Server.java
+ *   javac BookingService.java Server.java
  *   java Server
  */
 public class Server {
@@ -42,8 +42,8 @@ public class Server {
         Pattern.compile("\"action\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern JSON_SEAT_PATTERN =
         Pattern.compile("\"seat\"\\s*:\\s*(-?\\d+)");
-    private static final Pattern JSON_DELAY_PATTERN =
-        Pattern.compile("\"delay\"\\s*:\\s*(-?\\d+)");
+    private static final Pattern JSON_DURATION_PATTERN =
+        Pattern.compile("\"duration\"\\s*:\\s*(-?\\d+)");
     private static final Pattern JSON_EVENT_PATTERN =
         Pattern.compile("\"event\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern JSON_LOG_FEED_PATTERN =
@@ -53,28 +53,28 @@ public class Server {
     private final Path assetsDir;
     private final String host;
     private final int port;
-    private final int quantum;
+    private final int holdSeconds;
 
     private final List<WsClient> clients = new CopyOnWriteArrayList<>();
-    private final Object stateLock = new Object();
+    private final Object snapshotLock = new Object();
     private final Deque<String> history = new ArrayDeque<>();
     private String latestStateJson = null;
     private final AtomicBoolean autoDemoTriggered = new AtomicBoolean(false);
     private volatile boolean running = true;
     private ServerSocket serverSocket;
-    private TheaterKernel kernel;
+    private BookingService bookingService;
 
-    public Server(String host, int port, int quantum) {
+    public Server(String host, int port, int holdSeconds) {
         this.baseDir = Paths.get("").toAbsolutePath().normalize();
         this.assetsDir = this.baseDir.resolve("assets").normalize();
         this.host = host;
         this.port = port;
-        this.quantum = quantum;
+        this.holdSeconds = holdSeconds;
     }
 
     public void start() throws IOException {
-        kernel = new TheaterKernel(quantum, this::onKernelEvent);
-        kernel.emitInit();
+        bookingService = new BookingService(holdSeconds, this::onBookingEvent);
+        bookingService.emitWelcome();
 
         InetAddress bindAddr = InetAddress.getByName(host);
         serverSocket = new ServerSocket(port, 50, bindAddr);
@@ -89,25 +89,25 @@ public class Server {
             }
         }));
 
-        System.out.println("[JAVA SERVER] HTTP Dashboard URL : http://" + host + ":" + port + "/");
-        System.out.println("[JAVA SERVER] WebSocket Endpoint : ws://" + host + ":" + port + "/");
-        System.out.println("[JAVA SERVER] Press Ctrl+C to stop.");
+        System.out.println("[CINEBOOK] Web App URL        : http://" + host + ":" + port + "/");
+        System.out.println("[CINEBOOK] WebSocket Endpoint : ws://" + host + ":" + port + "/");
+        System.out.println("[CINEBOOK] Press Ctrl+C to stop.");
 
         while (running) {
             try {
                 Socket socket = serverSocket.accept();
-                Thread t = new Thread(() -> handleConnection(socket), "http-ws-" + socket.getPort());
-                t.setDaemon(true);
-                t.start();
+                Thread connWorker = new Thread(() -> handleConnection(socket), "conn-" + socket.getPort());
+                connWorker.setDaemon(true);
+                connWorker.start();
             } catch (IOException e) {
                 if (running) {
-                    System.err.println("[JAVA SERVER] Accept error: " + e.getMessage());
+                    System.err.println("[CINEBOOK] Accept error: " + e.getMessage());
                 }
             }
         }
     }
 
-    private void onKernelEvent(String json) {
+    private void onBookingEvent(String json) {
         String eventName = extractString(JSON_EVENT_PATTERN, json, "");
         boolean logToFeed = true;
         Matcher mFeed = JSON_LOG_FEED_PATTERN.matcher(json);
@@ -115,14 +115,14 @@ public class Server {
             logToFeed = Boolean.parseBoolean(mFeed.group(1));
         }
 
-        synchronized (stateLock) {
-            if ("KERNEL_RESET".equals(eventName)) {
+        synchronized (snapshotLock) {
+            if ("BOOKING_RESET".equals(eventName)) {
                 history.clear();
             }
             if (json.contains("\"seats\":[")) {
                 latestStateJson = json;
             }
-            if (!"TICK".equals(eventName) || logToFeed) {
+            if (!"HOLD_TICK".equals(eventName) || logToFeed) {
                 history.addLast(json);
                 while (history.size() > MAX_HISTORY) {
                     history.removeFirst();
@@ -139,9 +139,9 @@ public class Server {
     }
 
     private String buildSnapshotJson() {
-        synchronized (stateLock) {
+        synchronized (snapshotLock) {
             StringBuilder sb = new StringBuilder(4096);
-            sb.append("{\"event\":\"BRIDGE_SNAPSHOT\",\"latest_state\":");
+            sb.append("{\"event\":\"BOOKING_SNAPSHOT\",\"latest_state\":");
             sb.append(latestStateJson != null ? latestStateJson : "null");
             sb.append(",\"history\":[");
             boolean first = true;
@@ -150,7 +150,7 @@ public class Server {
                 sb.append(item);
                 first = false;
             }
-            sb.append("],\"interactive\":true}");
+            sb.append("]}");
             return sb.toString();
         }
     }
@@ -282,13 +282,13 @@ public class Server {
 
         WsClient client = new WsClient(socket, out);
         clients.add(client);
-        System.out.println("[JAVA SERVER] Client connected: " + socket.getRemoteSocketAddress() + " (total: " + clients.size() + ")");
+        System.out.println("[CINEBOOK] Browser connected: " + socket.getRemoteSocketAddress() + " (total: " + clients.size() + ")");
 
         try {
             client.sendText(buildSnapshotJson());
 
-            if (autoDemoTriggered.compareAndSet(false, true) && kernel.getActiveThreads() == 0) {
-                kernel.startDemo(true);
+            if (autoDemoTriggered.compareAndSet(false, true) && bookingService.getActiveRequests() == 0) {
+                bookingService.startDemo(true);
             }
 
             DataInputStream dis = new DataInputStream(bis);
@@ -326,12 +326,12 @@ public class Server {
                     }
                 }
 
-                if (opcode == 0x8) { /* Close */
+                if (opcode == 0x8) {
                     client.sendFrame(0x8, new byte[0]);
                     break;
-                } else if (opcode == 0x9) { /* Ping -> Pong */
+                } else if (opcode == 0x9) {
                     client.sendFrame(0xA, payload);
-                } else if (opcode == 0x1) { /* Text message */
+                } else if (opcode == 0x1) {
                     String msg = new String(payload, StandardCharsets.UTF_8);
                     handleClientMessage(msg);
                 }
@@ -340,23 +340,23 @@ public class Server {
         } finally {
             clients.remove(client);
             client.closeQuietly();
-            System.out.println("[JAVA SERVER] Client disconnected: " + socket.getRemoteSocketAddress() + " (total: " + clients.size() + ")");
+            System.out.println("[CINEBOOK] Browser disconnected: " + socket.getRemoteSocketAddress() + " (total: " + clients.size() + ")");
         }
     }
 
     private void handleClientMessage(String msg) {
         String action = extractString(JSON_ACTION_PATTERN, msg, "");
         int seat = extractInt(JSON_SEAT_PATTERN, msg, 0);
-        int delay = extractInt(JSON_DELAY_PATTERN, msg, 0);
+        int duration = extractInt(JSON_DURATION_PATTERN, msg, 0);
         if (seat < 0) seat = 0;
         if (seat > 5) seat = 5;
-        if (delay < 0) delay = 0;
-        if (delay > 999) delay = 999;
+        if (duration < 0) duration = 0;
+        if (duration > 999) duration = 999;
 
         if ("DEMO".equalsIgnoreCase(action)) {
             autoDemoTriggered.set(true);
         }
-        kernel.handleCommand(action, seat, delay);
+        bookingService.handleAction(action, seat, duration);
     }
 
     private static String extractString(Pattern p, String text, String fallback) {
@@ -444,18 +444,18 @@ public class Server {
     public static void main(String[] args) throws IOException {
         String host = "localhost";
         int port = 8765;
-        int quantum = 120;
+        int holdSeconds = 120;
 
         for (int i = 0; i < args.length; i++) {
             if ("--host".equals(args[i]) && i + 1 < args.length) {
                 host = args[++i];
             } else if ("--port".equals(args[i]) && i + 1 < args.length) {
                 port = Integer.parseInt(args[++i]);
-            } else if ("--quantum".equals(args[i]) && i + 1 < args.length) {
-                quantum = Integer.parseInt(args[++i]);
+            } else if ("--hold-seconds".equals(args[i]) && i + 1 < args.length) {
+                holdSeconds = Integer.parseInt(args[++i]);
             }
         }
 
-        new Server(host, port, quantum).start();
+        new Server(host, port, holdSeconds).start();
     }
 }

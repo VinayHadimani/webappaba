@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reader-Writer Problem — Real-Time OS Simulator</title>
+  <title>CineBook — Real-Time Movie Theater Seat Booking Web App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -13,23 +13,23 @@
 <body>
   <!-- Fixed 58px Navigation -->
   <header class="site-nav" id="site-nav">
-    <a href="#portal" class="nav-wordmark">READER-WRITER PROBLEM<span class="accent-amber">.</span></a>
+    <a href="#portal" class="nav-wordmark">CINEBOOK<span class="accent-amber">.</span></a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#statement" class="nav-link">Overview</a>
-      <a href="#simulator" class="nav-link">Live Simulator</a>
+      <a href="#overview" class="nav-link">Overview</a>
+      <a href="#booking" class="nav-link">Book Seats</a>
     </nav>
     <div class="nav-right">
-      <span class="ws-pill" id="ws-status" title="Connection to Java backend via Server.java">
-        <span class="dot-inline" id="ws-dot"></span>
-        <span id="ws-status-text">Connecting</span>
+      <span class="ws-pill" id="live-status" title="Connection to live booking server">
+        <span class="dot-inline" id="live-dot"></span>
+        <span id="live-status-text">Connecting</span>
       </span>
-      <a href="#simulator" class="nav-pill">Live Demo</a>
+      <a href="#booking" class="nav-pill">Live Booking</a>
     </div>
   </header>
 
   <main>
-    <!-- 1. PORTAL HERO (~2.5 viewports, sticky stage) -->
-    <section class="portal-hero" id="portal" aria-label="Reader-Writer Problem OS Portal">
+    <!-- 1. PORTAL HERO -->
+    <section class="portal-hero" id="portal" aria-label="CineBook Movie Theater Booking Portal">
       <div class="portal-stage" id="portal-stage">
         <img
           src="assets/hero-cinema.jpg"
@@ -50,44 +50,44 @@
 
         <!-- Split wordmark on top -->
         <h1 class="portal-wordmark" id="portal-wordmark">
-          <span class="wordmark-left" id="wordmark-left">READER-WRITER</span><span class="wordmark-right" id="wordmark-right">&nbsp;PROBLEM</span>
+          <span class="wordmark-left" id="wordmark-left">CINE</span><span class="wordmark-right" id="wordmark-right">BOOK</span>
         </h1>
-        <p class="portal-subtitle">Implemented using a Movie Theater Seat Booking System</p>
+        <p class="portal-subtitle">Real-Time Movie Theater Seat Booking Web App</p>
 
         <!-- Corner metadata -->
         <div class="corner-meta corner-tl">
           <span class="dot-inline dot-amber" aria-hidden="true"></span>
-          <span>WEBAPP PROJECT · HTML · CSS · JS · JAVA</span>
+          <span>WEB APPLICATION · HTML · CSS · JAVASCRIPT · JAVA</span>
         </div>
         <div class="corner-meta corner-tr">
-          <span>READER-WRITER · FCFS · ROUND ROBIN (2 MIN)</span>
+          <span>LIVE SEAT RESERVATION · 2-MIN CHECKOUT HOLD</span>
         </div>
         <div class="corner-meta corner-bl">
           <span class="dot-inline dot-teal" aria-hidden="true"></span>
-          <span>5 THEATER SEATS · LIVE JAVA WEBSOCKET STREAM</span>
+          <span>5 SCREEN SEATS · REAL-TIME WEBSOCKET UPDATES</span>
         </div>
         <div class="corner-meta corner-br">
-          <span>SCROLL DOWN FOR LIVE SIMULATOR ↓</span>
+          <span>SCROLL DOWN TO BOOK SEATS ↓</span>
         </div>
       </div>
     </section>
 
-    <!-- 2. STATEMENT FOLD -->
-    <section class="statement-fold" id="statement" aria-labelledby="statement-heading">
+    <!-- 2. OVERVIEW SECTION -->
+    <section class="statement-fold" id="overview" aria-labelledby="overview-heading">
       <div class="container statement-inner">
         <div class="statement-copy" data-reveal>
           <span class="eyebrow">
             <span class="dot-inline dot-teal" aria-hidden="true"></span>
-            01 / HOW THE SYSTEM WORKS
+            01 / ABOUT THE APP
           </span>
-          <h2 class="statement-headline" id="statement-heading">
-            One fair line and <span class="accent-amber">zero double-bookings</span> when seats fill up.
+          <h2 class="statement-headline" id="overview-heading">
+            One fair booking line and <span class="accent-amber">zero double-bookings</span> at checkout.
           </h2>
           <p class="statement-note">
-            Multiple viewers can inspect open seats together, buyers lock a seat one at a time in strict arrival order, and a 2-minute Round Robin timer releases stalled or cancelled bookings to the next person waiting in line.
+            Multiple guests can browse open seats at the same time, checkout reserves a seat for one guest at a time in arrival order, and a 2-minute hold timer passes abandoned or cancelled seats to the next guest waiting in line.
           </p>
           <div class="statement-cta">
-            <a href="#simulator" class="btn-outline btn-outline-accent">Open Live Simulator ↓</a>
+            <a href="#booking" class="btn-outline btn-outline-accent">Open Live Booking ↓</a>
           </div>
         </div>
 
@@ -99,85 +99,85 @@
       </div>
     </section>
 
-    <!-- 3. MAIN PROJECT: READER-WRITER PROBLEM SIMULATOR -->
-    <section class="simulator-section" id="simulator" aria-labelledby="sim-heading">
+    <!-- 3. MAIN APP: LIVE SEAT BOOKING DASHBOARD -->
+    <section class="booking-section" id="booking" aria-labelledby="booking-heading">
       <div class="container">
-        <div class="sim-top-header" data-reveal>
+        <div class="booking-top-header" data-reveal>
           <div>
             <span class="eyebrow">
               <span class="dot-inline dot-amber" aria-hidden="true"></span>
-              02 / REAL-TIME JAVA KERNEL SIMULATOR (LIVE WEBSOCKET)
+              02 / REAL-TIME JAVA BACKEND · WEBSOCKET UPDATES
             </span>
-            <h2 class="section-heading" id="sim-heading">Reader-Writer Problem Simulator</h2>
-            <p class="sim-subtitle">Implemented using a real-time Movie Theater Seat Booking System.</p>
+            <h2 class="section-heading" id="booking-heading">Live Movie Theater Seat Booking</h2>
+            <p class="booking-subtitle">Browse open seats, start a 2-minute checkout hold, manage waiting guests, or cancel anytime.</p>
           </div>
 
-          <!-- Semaphore Telemetry Strip -->
-          <div class="sem-strip" aria-label="Kernel Lock Status">
-            <div class="sem-pill" id="sem-turnstile-pill" title="Turnstile semaphore ensuring first-come first-served order">
-              <span class="sem-k">Front Gate</span>
-              <span class="sem-v" id="sem-turnstile-val">Open</span>
+          <!-- Live App Status Strip -->
+          <div class="status-strip" aria-label="Live Booking Status">
+            <div class="status-pill" id="gate-pill" title="Next guest waiting to enter checkout">
+              <span class="status-k">Checkout Gate</span>
+              <span class="status-v" id="gate-val">Open</span>
             </div>
-            <div class="sem-pill" id="sem-wrt-pill" title="wrt semaphore protecting seats[5]">
-              <span class="sem-k">Seat Lock</span>
-              <span class="sem-v" id="sem-wrt-val">Free</span>
+            <div class="status-pill" id="hold-pill" title="Current seat checkout status">
+              <span class="status-k">Seat Hold</span>
+              <span class="status-v" id="hold-val">Available</span>
             </div>
-            <div class="sem-pill" id="sem-readcnt-pill" title="Active viewers reading concurrently">
-              <span class="sem-k">Viewers</span>
-              <span class="sem-v" id="sem-readcnt-val">0</span>
+            <div class="status-pill" id="browsing-pill" title="Guests currently browsing open seats">
+              <span class="status-k">Browsing</span>
+              <span class="status-v" id="browsing-val">0</span>
             </div>
           </div>
         </div>
 
         <!-- Controls Toolbar -->
-        <div class="sim-toolbar" data-reveal>
-          <div class="sim-controls-left">
+        <div class="booking-toolbar" data-reveal>
+          <div class="booking-controls-left">
             <button type="button" class="btn-outline btn-outline-accent" id="btn-demo">
               ▶ Run Demo
             </button>
-            <button type="button" class="btn-outline btn-outline-teal" id="btn-read">
-              + Add Viewer
+            <button type="button" class="btn-outline btn-outline-teal" id="btn-browse">
+              + Add Guest (Browse)
             </button>
-            <div class="writer-picker">
-              <select id="writer-delay-mode" class="select-field" aria-label="Payment timer behavior">
-                <option value="999">Payment Timer: 2 Min (Pay / Cancel / Timeout)</option>
-                <option value="4">Payment Timer: Quick Pay (4 sec)</option>
-                <option value="12">Payment Timer: Medium (12 sec)</option>
-                <option value="130">Payment Timer: Too Slow (&gt;2 min timeout)</option>
+            <div class="buyer-picker">
+              <select id="checkout-duration-mode" class="select-field" aria-label="Checkout duration preset">
+                <option value="999">Checkout Hold: 2 Min (Pay / Cancel / Expire)</option>
+                <option value="4">Quick Checkout (4 sec)</option>
+                <option value="12">Standard Checkout (12 sec)</option>
+                <option value="130">Expired Hold (&gt;2 min)</option>
               </select>
-              <button type="button" class="btn-outline" id="btn-write-random">
-                + Book Seat
+              <button type="button" class="btn-outline" id="btn-reserve-random">
+                + Reserve Seat
               </button>
             </div>
           </div>
           <button type="button" class="btn-outline" id="btn-reset">
-            ↺ Reset Theater
+            ↺ Reset Show
           </button>
         </div>
 
-        <!-- Simple English Live Story Banner -->
-        <div class="story-strip" id="story-banner" aria-live="polite" data-reveal>
-          <span class="story-tag">
+        <!-- Live Plain-English Status Banner -->
+        <div class="status-banner" id="status-banner" aria-live="polite" data-reveal>
+          <span class="status-tag">
             <span class="dot-inline dot-amber" aria-hidden="true"></span>
-            WHAT'S HAPPENING NOW
+            LIVE STATUS
           </span>
-          <p class="story-copy" id="story-text">
-            Connecting to the live OS kernel...
+          <p class="status-copy" id="status-text">
+            Connecting to the live booking server...
           </p>
         </div>
 
-        <!-- 4-Panel Dashboard Grid -->
-        <div class="sim-grid" data-reveal>
-          <!-- PANEL 1: THE THEATER (5 Seats & Cancellation) -->
-          <article class="sim-panel" aria-labelledby="panel1-title">
-            <div class="sim-panel-head">
+        <!-- 4-Panel Booking Dashboard Grid -->
+        <div class="booking-grid" data-reveal>
+          <!-- PANEL 1: THEATER SEAT MAP -->
+          <article class="app-panel" aria-labelledby="panel1-title">
+            <div class="app-panel-head">
               <div>
-                <span class="panel-kicker">PANEL 1 · SHARED MEMORY (seats[5])</span>
-                <h3 id="panel1-title">The Theater &amp; Ticket Cancellation</h3>
+                <span class="panel-kicker">PANEL 1 · THEATER LAYOUT (5 SEATS)</span>
+                <h3 id="panel1-title">Seat Map &amp; Refunds</h3>
               </div>
               <div class="seat-legend">
                 <span class="legend-item"><i class="dot-inline dot-teal"></i> Open</span>
-                <span class="legend-item"><i class="dot-inline dot-amber"></i> Paying (2 min)</span>
+                <span class="legend-item"><i class="dot-inline dot-amber"></i> Checking Out (2 min)</span>
                 <span class="legend-item"><i class="dot-inline dot-bone"></i> Booked</span>
               </div>
             </div>
@@ -187,75 +187,75 @@
             <div class="seat-stage" id="seat-grid-wrapper">
               <div class="seat-grid" id="seat-grid"></div>
 
-              <div class="freeze-notice" id="mutex-freeze-banner" aria-live="polite">
+              <div class="checkout-pause-notice" id="checkout-pause-banner" aria-live="polite">
                 <span class="dot-inline dot-amber" aria-hidden="true"></span>
-                <span id="freeze-detail">Seat selection paused while a buyer finishes paying so two people cannot book the same seat.</span>
+                <span id="checkout-pause-detail">Checkout in progress — another guest is paying right now so two guests cannot book the same seat.</span>
               </div>
             </div>
 
-            <div class="sim-panel-foot">
-              <span class="viewer-status" id="viewer-indicator">
-                <span class="dot-inline" id="viewer-dot"></span>
-                <span id="viewer-text">Nobody is viewing seats right now</span>
+            <div class="app-panel-foot">
+              <span class="browser-status" id="browser-indicator">
+                <span class="dot-inline" id="browser-dot"></span>
+                <span id="browser-text">No guests browsing right now</span>
               </span>
-              <span class="foot-hint">Click an open seat to reserve it, or click <strong>+ Join Waiting List</strong> on the seat currently being reserved.</span>
+              <span class="foot-hint">Click an open seat to start checkout, or click <strong>+ Join Waitlist</strong> on a seat being held.</span>
             </div>
           </article>
 
-          <!-- PANEL 2: WAITING LINE & SEAT QUEUE -->
-          <article class="sim-panel" aria-labelledby="panel2-title">
-            <div class="sim-panel-head">
+          <!-- PANEL 2: CHECKOUT WAITING LIST -->
+          <article class="app-panel" aria-labelledby="panel2-title">
+            <div class="app-panel-head">
               <div>
-                <span class="panel-kicker">PANEL 2 · TURNSTILE SEMAPHORE (FIFO)</span>
-                <h3 id="panel2-title">First-Come, First-Served Waiting List</h3>
+                <span class="panel-kicker">PANEL 2 · LIVE QUEUE (ARRIVAL ORDER)</span>
+                <h3 id="panel2-title">Checkout Waiting List</h3>
               </div>
               <div class="count-pair">
-                <span class="count-tag accent-amber">In Waiting List: <strong id="queue-waiting-count">0</strong></span>
+                <span class="count-tag accent-amber">Waiting: <strong id="queue-waiting-count">0</strong></span>
               </div>
             </div>
 
-            <div class="gate-box" id="turnstile-zone">
+            <div class="gate-box" id="next-guest-zone">
               <div class="gate-meta">
-                <span class="gate-title">NEXT IN LINE (#1 AT FRONT GATE)</span>
-                <span class="gate-sub">Gets the seat as soon as the current buyer cancels or times out</span>
+                <span class="gate-title">NEXT UP (#1 IN LINE)</span>
+                <span class="gate-sub">Gets the seat automatically if the current guest cancels or runs out of time</span>
               </div>
-              <div class="gate-slot" id="turnstile-slot">
-                <span class="muted-text">Gate is open — nobody waiting right now</span>
+              <div class="gate-slot" id="next-guest-slot">
+                <span class="muted-text">Line is empty — nobody waiting right now</span>
               </div>
             </div>
 
             <div class="lane-label">
-              <span>Rest of Queue (Strict Arrival Order: #2, #3, ...)</span>
+              <span>Waiting in Order (#2, #3, ...)</span>
               <span class="accent-teal">FIRST IN LINE &larr;</span>
             </div>
-            <div class="queue-box" id="fcfs-queue-list">
-              <div class="empty-msg">Nobody else waiting in line right now</div>
+            <div class="queue-box" id="waiting-queue-list">
+              <div class="empty-msg">No other guests waiting right now</div>
             </div>
 
-            <div class="readers-bar">
-              <span class="readers-bar-label">Viewing Together:</span>
-              <div class="chips-row" id="active-readers-chips">
+            <div class="browsing-bar">
+              <span class="browsing-bar-label">Browsing Now:</span>
+              <div class="chips-row" id="active-browsing-chips">
                 <span class="muted-text">None</span>
               </div>
             </div>
           </article>
 
-          <!-- PANEL 3: 2-MINUTE ROUND ROBIN TIMER -->
-          <article class="sim-panel sim-panel-rr" aria-labelledby="panel3-title">
-            <div class="sim-panel-head">
+          <!-- PANEL 3: 2-MINUTE CHECKOUT HOLD TIMER -->
+          <article class="app-panel app-panel-checkout" aria-labelledby="panel3-title">
+            <div class="app-panel-head">
               <div>
-                <span class="panel-kicker">PANEL 3 · ROUND ROBIN 2-MINUTE QUANTUM</span>
-                <h3 id="panel3-title">Payment Timer &amp; Cancel Controls</h3>
+                <span class="panel-kicker">PANEL 3 · CHECKOUT HOLD (2-MINUTE TIMER)</span>
+                <h3 id="panel3-title">Payment &amp; Cancel Controls</h3>
               </div>
-              <div class="rr-counters">
-                <span class="rr-stat">Booked <strong id="stat-success" class="accent-teal">0</strong></span>
-                <span class="rr-stat">Cancelled <strong id="stat-cancelled" class="accent-amber">0</strong></span>
-                <span class="rr-stat">Allotted <strong id="stat-allotted">0</strong></span>
-                <span class="rr-stat">Timed Out <strong id="stat-timeouts" class="accent-amber">0</strong></span>
+              <div class="checkout-counters">
+                <span class="counter-box">Booked <strong id="stat-booked" class="accent-teal">0</strong></span>
+                <span class="counter-box">Cancelled <strong id="stat-cancelled" class="accent-amber">0</strong></span>
+                <span class="counter-box">Assigned Next <strong id="stat-assigned">0</strong></span>
+                <span class="counter-box">Expired <strong id="stat-expired" class="accent-amber">0</strong></span>
               </div>
             </div>
 
-            <div class="rr-body" id="rr-stage">
+            <div class="checkout-body" id="checkout-stage">
               <div class="circular-timer" id="circular-timer">
                 <svg viewBox="0 0 140 140" class="timer-svg">
                   <circle class="timer-track" cx="70" cy="70" r="58" />
@@ -263,59 +263,59 @@
                 </svg>
                 <div class="timer-center">
                   <span class="timer-seconds" id="timer-seconds">02:00</span>
-                  <span class="timer-unit" id="timer-unit">2-MIN LIMIT</span>
+                  <span class="timer-unit" id="timer-unit">HOLD LIMIT</span>
                 </div>
               </div>
 
-              <div class="rr-info">
-                <div class="rr-state-row">
-                  <span class="cpu-status-tag" id="cpu-state-pill">IDLE</span>
-                  <span class="cpu-seat-info" id="cpu-seat-tag">No active payment</span>
+              <div class="checkout-info">
+                <div class="checkout-state-row">
+                  <span class="checkout-status-tag" id="checkout-state-pill">IDLE</span>
+                  <span class="checkout-seat-info" id="checkout-seat-tag">No active checkout</span>
                 </div>
-                <div class="rr-buyer-title" id="cpu-thread-name">Waiting for someone to start booking...</div>
-                <p class="rr-desc" id="cpu-subtext">
-                  Each buyer gets 2 minutes (120 seconds) to pay or cancel. If time runs out, the seat is freed for the next person in line.
+                <div class="checkout-guest-title" id="checkout-guest-name">Waiting for a guest to select a seat...</div>
+                <p class="checkout-desc" id="checkout-subtext">
+                  Each guest gets 2 minutes (120 seconds) to complete payment or cancel. If time runs out, the seat goes to the next guest in line.
                 </p>
 
-                <div class="quantum-bar-wrap">
-                  <div class="quantum-bar-labels">
+                <div class="hold-bar-wrap">
+                  <div class="hold-bar-labels">
                     <span>Time Used</span>
-                    <span id="quantum-fraction">00:00 / 02:00</span>
+                    <span id="hold-fraction">00:00 / 02:00</span>
                   </div>
-                  <div class="quantum-bar-track">
-                    <div class="quantum-bar-fill" id="quantum-bar-fill"></div>
+                  <div class="hold-bar-track">
+                    <div class="hold-bar-fill" id="hold-bar-fill"></div>
                   </div>
                 </div>
 
-                <div class="rr-actions">
+                <div class="checkout-actions">
                   <button type="button" class="btn-outline btn-outline-teal" id="btn-pay-now" disabled>
-                    💳 Confirm Payment
+                    💳 Complete Payment
                   </button>
-                  <button type="button" class="btn-outline btn-outline-amber" id="btn-cancel-active" disabled>
-                    ❌ Cancel Booking
+                  <button type="button" class="btn-outline btn-outline-amber" id="btn-cancel-hold" disabled>
+                    ❌ Cancel Hold
                   </button>
                 </div>
               </div>
 
-              <!-- Result / Context Switch Overlay -->
-              <div class="context-switch-overlay" id="context-switch-overlay" aria-live="assertive">
-                <div class="cs-card">
-                  <div class="cs-title" id="cs-title">TIME'S UP!</div>
-                  <div class="cs-desc" id="cs-desc">2 minutes passed, so the seat was released for the next person in line.</div>
+              <!-- Confirmation / Cancellation / Expiry Overlay -->
+              <div class="result-overlay" id="result-overlay" aria-live="assertive">
+                <div class="result-card">
+                  <div class="result-title" id="result-title">HOLD EXPIRED</div>
+                  <div class="result-desc" id="result-desc">2 minutes passed, so the seat was passed to the next guest in line.</div>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- PANEL 4: SIMPLE ENGLISH ACTIVITY FEED -->
-          <article class="sim-panel" aria-labelledby="panel4-title">
-            <div class="sim-panel-head">
+          <!-- PANEL 4: LIVE ACTIVITY LOG -->
+          <article class="app-panel" aria-labelledby="panel4-title">
+            <div class="app-panel-head">
               <div>
-                <span class="panel-kicker">PANEL 4 · JAVA THREAD EVENT STREAM</span>
-                <h3 id="panel4-title">Live Activity Feed (Simple English)</h3>
+                <span class="panel-kicker">PANEL 4 · LIVE UPDATES (WEBSOCKET FEED)</span>
+                <h3 id="panel4-title">Booking Activity Log</h3>
               </div>
               <div class="feed-controls">
-                <span class="feed-counts">Viewers: <strong id="stat-readers">0</strong> · Buyers: <strong id="stat-writers">0</strong></span>
+                <span class="feed-counts">Browsers: <strong id="stat-browsers">0</strong> · Buyers: <strong id="stat-buyers">0</strong></span>
                 <label class="autoscroll-check">
                   <input type="checkbox" id="chk-autoscroll" checked />
                   Auto-scroll
@@ -324,10 +324,10 @@
               </div>
             </div>
 
-            <div class="terminal-feed" id="terminal-window" role="log" aria-live="polite">
+            <div class="activity-feed" id="activity-log" role="log" aria-live="polite">
               <div class="log-line log-muted">
                 <span class="log-ts">+00.00s</span>
-                <span class="log-msg">Connecting to the live booking kernel...</span>
+                <span class="log-msg">Connecting to the live booking server...</span>
               </div>
             </div>
           </article>
@@ -335,36 +335,36 @@
       </div>
     </section>
 
-    <!-- 4. CLOSE -->
+    <!-- 4. FOOTER -->
     <section class="close-section" id="close" aria-labelledby="close-heading">
       <div class="container close-top" data-reveal>
         <div class="close-copy">
           <span class="eyebrow">
             <span class="dot-inline dot-teal" aria-hidden="true"></span>
-            03 / OPERATING SYSTEMS DEMONSTRATION
+            03 / WEB APPLICATION DEVELOPMENT PROJECT
           </span>
-          <h2 class="section-heading" id="close-heading">Java Concurrency, Made Visible.</h2>
+          <h2 class="section-heading" id="close-heading">Real-Time Booking, Built for the Web.</h2>
           <p class="close-fineprint">
-            Built with HTML, CSS, JavaScript, and a pure Java multithreaded backend (TheaterKernel.java) streamed over WebSockets (Server.java).
+            Built with HTML, CSS, JavaScript, and a pure Java HTTP &amp; WebSocket backend (BookingService.java and Server.java).
           </p>
         </div>
 
         <div class="close-actions">
-          <a href="#simulator" class="btn-outline btn-outline-accent">Jump to Simulator ↑</a>
-          <a href="#portal" class="btn-outline">Replay Portal ↑</a>
+          <a href="#booking" class="btn-outline btn-outline-accent">Jump to Booking ↑</a>
+          <a href="#portal" class="btn-outline">Back to Top ↑</a>
         </div>
       </div>
 
       <div class="container">
         <div class="close-strip">
-          <span>READER-WRITER PROBLEM</span>
-          <span>FCFS TURNSTILE · 2-MIN ROUND ROBIN · RESERVING WAITING LIST</span>
+          <span>CINEBOOK · MOVIE THEATER BOOKING WEB APP</span>
+          <span>LIVE SEAT HOLDS · 2-MIN CHECKOUT · WAITLIST HANDOFF</span>
           <span>HTML · CSS · JAVASCRIPT · JAVA</span>
         </div>
       </div>
 
       <div class="close-wordmark-crop" aria-hidden="true">
-        <div class="close-wordmark">READER-WRITER PROBLEM</div>
+        <div class="close-wordmark">CINEBOOK</div>
       </div>
     </section>
   </main>

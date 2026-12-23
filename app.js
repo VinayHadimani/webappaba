@@ -2,11 +2,11 @@
   "use strict";
 
   const CIRCUMFERENCE = 2 * Math.PI * 58;
-  const MAX_TERMINAL_LINES = 250;
+  const MAX_LOG_LINES = 250;
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ==========================================================================
-     1. ENTRY REVEALS (Scoped to html.has-reveal, fire once, never un-reveal)
+     1. SCROLL REVEAL ANIMATIONS
      ========================================================================== */
   function initReveals() {
     if (prefersReduced || !("IntersectionObserver" in window)) {
@@ -43,7 +43,7 @@
   }
 
   /* ==========================================================================
-     2. PORTAL HERO & STATEMENT FOLD SCROLL ANIMATION (Reversible 1:1)
+     2. PORTAL HERO & OVERVIEW SCROLL ANIMATION
      ========================================================================== */
   const portalHero = document.getElementById("portal");
   const portalBgImg = document.getElementById("portal-bg-img");
@@ -56,7 +56,7 @@
   const wordLeft = document.getElementById("wordmark-left");
   const wordRight = document.getElementById("wordmark-right");
 
-  const statementFold = document.getElementById("statement");
+  const overviewFold = document.getElementById("overview");
   const statementOrbit = document.getElementById("statement-orbit");
 
   let leftHalfW = 200;
@@ -88,12 +88,12 @@
     dotAmber.style.transform = `translate3d(-${dotX}px, -${dotY}px, 0)`;
     dotTeal.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
 
-    const titleScale = 1 + 0.14 * p;
-    const tracking = 0.03 - 0.055 * p;
+    const titleScale = 1 + 0.18 * p;
+    const tracking = 0.035 - 0.06 * p;
     const availMargin = Math.max(18, (window.innerWidth - (leftHalfW + rightHalfW) * titleScale) * 0.5 - 24);
     const maxUnscaledShift = availMargin / titleScale;
-    const leftTravel = Math.min(leftHalfW * 0.34, maxUnscaledShift) * p;
-    const rightTravel = Math.min(rightHalfW * 0.34, maxUnscaledShift) * p;
+    const leftTravel = Math.min(leftHalfW * 0.48, maxUnscaledShift) * p;
+    const rightTravel = Math.min(rightHalfW * 0.48, maxUnscaledShift) * p;
 
     wordmark.style.letterSpacing = `${tracking.toFixed(4)}em`;
     wordmark.style.transform = `translate3d(-50%, -50%, 0) scale(${titleScale.toFixed(4)})`;
@@ -114,8 +114,8 @@
       applyPortalAtProgress(p);
     }
 
-    if (statementFold && statementOrbit) {
-      const rect = statementFold.getBoundingClientRect();
+    if (overviewFold && statementOrbit) {
+      const rect = overviewFold.getBoundingClientRect();
       const total = window.innerHeight + rect.height;
       const progress = clamp((window.innerHeight - rect.top) / Math.max(1, total), 0, 1);
       const driftY = (progress - 0.5) * 160;
@@ -135,100 +135,100 @@
   }
 
   /* ==========================================================================
-     3. REAL-TIME MOVIE THEATER OS SIMULATOR (WebSocket -> Java Backend)
+     3. LIVE MOVIE THEATER BOOKING APP (WebSocket -> Java Backend + Web Demo)
      ========================================================================== */
-  function initSimulator() {
+  function initBookingApp() {
     const el = {
-      wsStatus: document.getElementById("ws-status"),
-      wsStatusText: document.getElementById("ws-status-text"),
+      liveStatus: document.getElementById("live-status"),
+      liveStatusText: document.getElementById("live-status-text"),
 
-      semWrtPill: document.getElementById("sem-wrt-pill"),
-      semWrtVal: document.getElementById("sem-wrt-val"),
-      semTurnstilePill: document.getElementById("sem-turnstile-pill"),
-      semTurnstileVal: document.getElementById("sem-turnstile-val"),
-      semReadcntVal: document.getElementById("sem-readcnt-val"),
-      storyText: document.getElementById("story-text"),
+      gatePill: document.getElementById("gate-pill"),
+      gateVal: document.getElementById("gate-val"),
+      holdPill: document.getElementById("hold-pill"),
+      holdVal: document.getElementById("hold-val"),
+      browsingVal: document.getElementById("browsing-val"),
+      statusText: document.getElementById("status-text"),
 
       btnDemo: document.getElementById("btn-demo"),
-      btnRead: document.getElementById("btn-read"),
-      btnWriteRandom: document.getElementById("btn-write-random"),
-      writerDelayMode: document.getElementById("writer-delay-mode"),
+      btnBrowse: document.getElementById("btn-browse"),
+      btnReserveRandom: document.getElementById("btn-reserve-random"),
+      durationMode: document.getElementById("checkout-duration-mode"),
       btnReset: document.getElementById("btn-reset"),
       btnPayNow: document.getElementById("btn-pay-now"),
-      btnCancelActive: document.getElementById("btn-cancel-active"),
+      btnCancelHold: document.getElementById("btn-cancel-hold"),
       btnClearLogs: document.getElementById("btn-clear-logs"),
       chkAutoscroll: document.getElementById("chk-autoscroll"),
 
       seatGridWrapper: document.getElementById("seat-grid-wrapper"),
       seatGrid: document.getElementById("seat-grid"),
-      freezeDetail: document.getElementById("freeze-detail"),
-      viewerIndicator: document.getElementById("viewer-indicator"),
-      viewerText: document.getElementById("viewer-text"),
+      pauseDetail: document.getElementById("checkout-pause-detail"),
+      browserIndicator: document.getElementById("browser-indicator"),
+      browserText: document.getElementById("browser-text"),
 
-      turnstileZone: document.getElementById("turnstile-zone"),
-      turnstileSlot: document.getElementById("turnstile-slot"),
-      fcfsQueueList: document.getElementById("fcfs-queue-list"),
-      activeReadersChips: document.getElementById("active-readers-chips"),
+      nextGuestZone: document.getElementById("next-guest-zone"),
+      nextGuestSlot: document.getElementById("next-guest-slot"),
+      waitingQueueList: document.getElementById("waiting-queue-list"),
+      activeBrowsingChips: document.getElementById("active-browsing-chips"),
       queueWaitingCount: document.getElementById("queue-waiting-count"),
 
       circularTimer: document.getElementById("circular-timer"),
       timerProgress: document.getElementById("timer-progress"),
       timerSeconds: document.getElementById("timer-seconds"),
       timerUnit: document.getElementById("timer-unit"),
-      cpuStatePill: document.getElementById("cpu-state-pill"),
-      cpuSeatTag: document.getElementById("cpu-seat-tag"),
-      cpuThreadName: document.getElementById("cpu-thread-name"),
-      cpuSubtext: document.getElementById("cpu-subtext"),
-      quantumFraction: document.getElementById("quantum-fraction"),
-      quantumBarFill: document.getElementById("quantum-bar-fill"),
-      contextSwitchOverlay: document.getElementById("context-switch-overlay"),
-      csTitle: document.getElementById("cs-title"),
-      csDesc: document.getElementById("cs-desc"),
+      checkoutStatePill: document.getElementById("checkout-state-pill"),
+      checkoutSeatTag: document.getElementById("checkout-seat-tag"),
+      checkoutGuestName: document.getElementById("checkout-guest-name"),
+      checkoutSubtext: document.getElementById("checkout-subtext"),
+      holdFraction: document.getElementById("hold-fraction"),
+      holdBarFill: document.getElementById("hold-bar-fill"),
+      resultOverlay: document.getElementById("result-overlay"),
+      resultTitle: document.getElementById("result-title"),
+      resultDesc: document.getElementById("result-desc"),
 
-      statReaders: document.getElementById("stat-readers"),
-      statWriters: document.getElementById("stat-writers"),
-      statSuccess: document.getElementById("stat-success"),
+      statBrowsers: document.getElementById("stat-browsers"),
+      statBuyers: document.getElementById("stat-buyers"),
+      statBooked: document.getElementById("stat-booked"),
       statCancelled: document.getElementById("stat-cancelled"),
-      statAllotted: document.getElementById("stat-allotted"),
-      statTimeouts: document.getElementById("stat-timeouts"),
+      statAssigned: document.getElementById("stat-assigned"),
+      statExpired: document.getElementById("stat-expired"),
 
-      terminalWindow: document.getElementById("terminal-window"),
+      activityLog: document.getElementById("activity-log"),
     };
 
     let ws = null;
     let reconnectTimer = null;
-    let wsFallbackTimer = null;
-    let usingBrowserKernel = false;
-    let browserKernel = null;
+    let fallbackTimer = null;
+    let usingWebDemo = false;
+    let localService = null;
     let overlayTimer = null;
-    let turnstilePulseTimer = null;
+    let gatePulseTimer = null;
     let seqCounter = 0;
 
     const state = {
       seats: [0, 0, 0, 0, 0],
       seatOwners: [0, 0, 0, 0, 0],
-      pendingSeat: 0,
-      activeWriterId: 0,
-      wrtLocked: false,
-      wrtHolder: "NONE",
-      turnstileId: 0,
-      turnstileRole: "NONE",
-      readcnt: 0,
-      quantum: 120,
+      holdSeat: 0,
+      holdGuestId: 0,
+      holdLocked: false,
+      holdHolder: "NONE",
+      nextGuestId: 0,
+      nextGuestType: "NONE",
+      activeBrowsing: 0,
+      holdLimit: 120,
       timeLeft: 0,
       elapsed: 0,
       stats: {
-        readers: 0,
-        writers: 0,
-        success: 0,
-        timeouts: 0,
-        conflicts: 0,
+        browsers: 0,
+        buyers: 0,
+        booked: 0,
+        expired: 0,
+        unavailable: 0,
         cancelled: 0,
-        allotted: 0,
+        assigned_next: 0,
       },
-      processes: new Map(),
-      turnstilePulse: null,
-      story: "Theater is ready. Click any open seat to start a 2-minute booking timer.",
+      guests: new Map(),
+      gatePulse: null,
+      statusMessage: "CineBook is ready. Click any open seat to start a 2-minute checkout hold.",
     };
 
     function formatMMSS(sec) {
@@ -251,42 +251,39 @@
         const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
         return `${wsProto}//${window.location.host}/`;
       }
-      return null; /* Static hosts like Vercel cannot host persistent Java WebSocket servers */
+      return null;
     }
 
-    /* ==========================================================================
-       BUILT-IN BROWSER KERNEL (For Vercel / Static Hosting Fallback)
-       Exact parity with TheaterKernel.java: Reader-Writer + Strict FIFO + 2-Min RR
-       ========================================================================== */
-    function createBrowserKernel(onEvent) {
-      const QUANTUM = 120;
+    /* Client-side live booking service used on static hosts like Vercel */
+    function createLocalBookingService(onEvent) {
+      const HOLD_LIMIT = 120;
       const bootTs = performance.now();
 
       let seats = [0, 0, 0, 0, 0];
       let seatOwners = [0, 0, 0, 0, 0];
-      let readcnt = 0;
-      let wrtLockedBy = null; /* null | "READERS" | "WRITER" */
-      let activeWriter = null;
-      let turnstileId = 0;
-      let turnstileRole = "NONE";
-      let nextId = 1;
+      let activeBrowsing = 0;
+      let lockHolder = null; /* null | "BROWSERS" | "BUYER" */
+      let activeCheckout = null;
+      let nextGuestId = 0;
+      let nextGuestType = "NONE";
+      let seqId = 1;
       let activeCount = 0;
       let demoRunning = false;
-      let fifoQueue = [];
+      let waitingQueue = [];
       let pendingRefunds = [];
       const timers = new Set();
 
       let stats = {
-        readers: 0,
-        writers: 0,
-        success: 0,
-        timeouts: 0,
-        conflicts: 0,
+        browsers: 0,
+        buyers: 0,
+        booked: 0,
+        expired: 0,
+        unavailable: 0,
         cancelled: 0,
-        allotted: 0,
+        assigned_next: 0,
       };
 
-      function trackTimeout(fn, ms) {
+      function schedule(fn, ms) {
         const id = setTimeout(() => {
           timers.delete(id);
           fn();
@@ -295,7 +292,7 @@
         return id;
       }
 
-      function clearAllTimers() {
+      function clearTimers() {
         for (const t of timers) {
           clearTimeout(t);
           clearInterval(t);
@@ -303,28 +300,27 @@
         timers.clear();
       }
 
-      function emit(event, id, role, seat, status, timeLeft, elapsed, semaphore, logLevel, logToFeed, log) {
+      function emit(event, guestId, guestType, seat, status, timeLeft, elapsed, logLevel, logToFeed, log) {
         onEvent({
           event,
-          id,
-          role,
+          guest_id: guestId,
+          guest_type: guestType,
           seat,
           status,
           time_left: timeLeft,
           elapsed,
-          quantum: QUANTUM,
-          semaphore,
-          readcnt,
-          pending_seat: activeWriter ? activeWriter.seat : 0,
-          active_writer_id: activeWriter ? activeWriter.id : 0,
-          wrt_locked: wrtLockedBy !== null,
-          wrt_holder: wrtLockedBy === "WRITER" ? "WRITER" : wrtLockedBy === "READERS" ? "READERS" : "NONE",
-          turnstile_id: turnstileId,
-          turnstile_role: turnstileRole,
+          hold_limit: HOLD_LIMIT,
+          active_browsing: activeBrowsing,
+          hold_seat: activeCheckout ? activeCheckout.seat : 0,
+          hold_guest_id: activeCheckout ? activeCheckout.id : 0,
+          hold_locked: lockHolder !== null,
+          hold_holder: lockHolder || "NONE",
+          next_guest_id: nextGuestId,
+          next_guest_type: nextGuestType,
           seats: seats.slice(),
           seat_owners: seatOwners.slice(),
           stats: { ...stats },
-          active_threads: activeCount,
+          active_requests: activeCount,
           log_level: logLevel,
           log_to_feed: logToFeed,
           log,
@@ -332,71 +328,47 @@
         });
       }
 
-      function finishActiveWriter(outcome) {
-        if (!activeWriter) return;
-        const w = activeWriter;
-        if (w.tickInterval) {
-          clearInterval(w.tickInterval);
-          timers.delete(w.tickInterval);
+      function finishCheckout(outcome) {
+        if (!activeCheckout) return;
+        const c = activeCheckout;
+        if (c.intervalId) {
+          clearInterval(c.intervalId);
+          timers.delete(c.intervalId);
         }
-        activeWriter = null;
-        wrtLockedBy = null;
+        activeCheckout = null;
+        lockHolder = null;
         if (activeCount > 0) activeCount--;
 
-        if (outcome === "SUCCESS") {
-          seats[w.seat - 1] = 1;
-          seatOwners[w.seat - 1] = w.id;
-          stats.success++;
+        if (outcome === "BOOKED") {
+          seats[c.seat - 1] = 1;
+          seatOwners[c.seat - 1] = c.id;
+          stats.booked++;
           emit(
-            "WRITER_SUCCESS",
-            w.id,
-            "WRITER",
-            w.seat,
-            "SUCCESS",
-            QUANTUM - w.elapsed,
-            w.elapsed,
-            "wrt",
-            "success",
-            true,
-            `Booked! Person ${w.id} paid in ${w.elapsed}s and now owns Seat ${w.seat}.`
+            "BOOKING_CONFIRMED", c.id, "BUYER", c.seat, "BOOKED",
+            HOLD_LIMIT - c.elapsed, c.elapsed, "success", true,
+            `Booking confirmed! Guest ${c.id} paid in ${c.elapsed}s and booked Seat ${c.seat}.`
           );
         } else if (outcome === "CANCELLED") {
           stats.cancelled++;
           emit(
-            "WRITER_CANCELLED",
-            w.id,
-            "WRITER",
-            w.seat,
-            "CANCELLED",
-            QUANTUM - w.elapsed,
-            w.elapsed,
-            "wrt",
-            "warning",
-            true,
-            `Person ${w.id} cancelled booking Seat ${w.seat}! Passing Seat ${w.seat} to the next person in the queue.`
+            "HOLD_CANCELLED", c.id, "BUYER", c.seat, "CANCELLED",
+            HOLD_LIMIT - c.elapsed, c.elapsed, "warning", true,
+            `Guest ${c.id} cancelled their hold on Seat ${c.seat}! Offering Seat ${c.seat} to the next guest in line.`
           );
         } else {
-          stats.timeouts++;
+          stats.expired++;
           emit(
-            "WRITER_TIMEOUT",
-            w.id,
-            "WRITER",
-            w.seat,
-            "TIMEOUT",
-            0,
-            QUANTUM,
-            "wrt",
-            "danger",
-            true,
-            `Time's up (2 minutes passed)! Person ${w.id} lost their turn, so Seat ${w.seat} goes to the next person in the queue.`
+            "HOLD_EXPIRED", c.id, "BUYER", c.seat, "EXPIRED",
+            0, HOLD_LIMIT, "danger", true,
+            `Hold expired (2 minutes passed)! Seat ${c.seat} was released for the next guest in line.`
           );
         }
 
-        processQueue();
+        advanceQueue();
       }
 
-      function processQueue() {
-        while (pendingRefunds.length > 0 && wrtLockedBy === null) {
+      function advanceQueue() {
+        while (pendingRefunds.length > 0 && lockHolder === null) {
           const seatNum = pendingRefunds.shift();
           const idx = seatNum - 1;
           if (activeCount > 0) activeCount--;
@@ -406,271 +378,180 @@
             seatOwners[idx] = 0;
             stats.cancelled++;
             emit(
-              "TICKET_CANCELLED",
-              owner,
-              "KERNEL",
-              seatNum,
-              "CANCELLED",
-              0,
-              0,
-              "wrt",
-              "info",
-              true,
-              `Person ${owner} refunded their ticket for Seat ${seatNum}. Seat ${seatNum} is open again.`
+              "TICKET_REFUNDED", owner, "SYSTEM", seatNum, "REFUNDED", 0, 0, "info", true,
+              `Guest ${owner} refunded their ticket for Seat ${seatNum}. Seat ${seatNum} is open again.`
             );
           } else {
-            emit("CANCEL_NOOP", 0, "KERNEL", seatNum, "READY", 0, 0, "wrt", "info", true, `Seat ${seatNum} is already open.`);
+            emit("REFUND_NOOP", 0, "SYSTEM", seatNum, "READY", 0, 0, "info", true, `Seat ${seatNum} is already open.`);
           }
         }
 
-        while (fifoQueue.length > 0) {
-          const head = fifoQueue[0];
+        while (waitingQueue.length > 0) {
+          const head = waitingQueue[0];
 
-          if (head.role === "READER") {
-            if (wrtLockedBy === "WRITER") {
-              break;
-            }
-            fifoQueue.shift();
-            turnstileId = 0;
-            turnstileRole = "NONE";
+          if (head.type === "BROWSER") {
+            if (lockHolder === "BUYER") break;
+            waitingQueue.shift();
+            nextGuestId = 0;
+            nextGuestType = "NONE";
 
-            readcnt++;
-            wrtLockedBy = "READERS";
+            activeBrowsing++;
+            lockHolder = "BROWSERS";
             emit(
-              "READER_READING",
-              head.id,
-              "READER",
-              0,
-              "READING",
-              0,
-              0,
-              "none",
-              "success",
-              true,
-              readcnt === 1
-                ? `Person ${head.id} is viewing the theater seats (1 person viewing).`
-                : `Person ${head.id} is viewing the theater seats (${readcnt} people viewing together).`
+              "VIEW_START", head.id, "BROWSER", 0, "BROWSING", 0, 0, "success", true,
+              activeBrowsing === 1
+                ? `Guest ${head.id} is browsing open seats (1 guest viewing).`
+                : `Guest ${head.id} is browsing open seats (${activeBrowsing} guests viewing together).`
             );
 
-            trackTimeout(() => {
-              readcnt = Math.max(0, readcnt - 1);
-              let released = false;
-              if (readcnt === 0) {
-                wrtLockedBy = null;
-                released = true;
-              }
+            schedule(() => {
+              activeBrowsing = Math.max(0, activeBrowsing - 1);
+              if (activeBrowsing === 0) lockHolder = null;
               if (activeCount > 0) activeCount--;
               emit(
-                "READER_DONE",
-                head.id,
-                "READER",
-                0,
-                "DONE",
-                0,
-                0,
-                released ? "wrt" : "none",
-                "info",
-                true,
-                released
-                  ? `Person ${head.id} finished viewing seats. Buyers in line can go next.`
-                  : `Person ${head.id} finished viewing seats (${readcnt} viewer(s) still looking).`
+                "VIEW_END", head.id, "BROWSER", 0, "DONE", 0, 0, "info", true,
+                activeBrowsing === 0
+                  ? `Guest ${head.id} finished browsing seats. Checkout is open for waiting guests.`
+                  : `Guest ${head.id} finished browsing seats (${activeBrowsing} guest(s) still viewing).`
               );
-              processQueue();
+              advanceQueue();
             }, 1000);
           } else {
-            /* WRITER: Hold turnstile at front of line until wrt is free */
-            if (wrtLockedBy !== null) {
-              if (turnstileId !== head.id) {
-                turnstileId = head.id;
-                turnstileRole = "WRITER";
+            if (lockHolder !== null) {
+              if (nextGuestId !== head.id) {
+                nextGuestId = head.id;
+                nextGuestType = "BUYER";
                 emit(
-                  "TURNSTILE_PASS",
-                  head.id,
-                  "WRITER",
-                  head.seat,
-                  "AT_TURNSTILE",
-                  QUANTUM,
-                  0,
-                  "turnstile",
-                  "cyan",
-                  true,
-                  `Person ${head.id} is next in line at the front gate, waiting to get Seat ${head.seat}.`
+                  "QUEUE_NEXT", head.id, "BUYER", head.seat, "NEXT_UP", HOLD_LIMIT, 0, "cyan", true,
+                  `Guest ${head.id} is next in line for Seat ${head.seat}.`
                 );
               }
               break;
             }
 
-            fifoQueue.shift();
-            turnstileId = 0;
-            turnstileRole = "NONE";
+            waitingQueue.shift();
+            nextGuestId = 0;
+            nextGuestType = "NONE";
 
             if (seats[head.seat - 1] === 1) {
               const owner = seatOwners[head.seat - 1];
-              stats.conflicts++;
+              stats.unavailable++;
               if (activeCount > 0) activeCount--;
               emit(
-                "WRITER_CONFLICT",
-                head.id,
-                "WRITER",
-                head.seat,
-                "ALREADY_BOOKED",
-                0,
-                0,
-                "wrt",
-                "warning",
-                true,
-                `Sorry Person ${head.id} — Seat ${head.seat} is already booked by Person ${owner}, so it is no longer available.`
+                "SEAT_UNAVAILABLE", head.id, "BUYER", head.seat, "SOLD", 0, 0, "warning", true,
+                `Sorry Guest ${head.id} — Seat ${head.seat} is already booked by Guest ${owner}, so it is no longer available.`
               );
               continue;
             }
 
-            wrtLockedBy = "WRITER";
-            const wasAllotted = head.id > 1 && (stats.cancelled + stats.timeouts > 0);
-            if (wasAllotted) stats.allotted++;
+            lockHolder = "BUYER";
+            const handedOff = head.id > 1 && (stats.cancelled + stats.expired > 0);
+            if (handedOff) stats.assigned_next++;
 
-            activeWriter = {
+            activeCheckout = {
               id: head.id,
               seat: head.seat,
-              delay: head.delay,
+              duration: head.duration,
               elapsed: 0,
-              tickInterval: null,
+              intervalId: null,
             };
 
             emit(
-              "WRITER_LOCKED",
-              head.id,
-              "WRITER",
-              head.seat,
-              "PAYING",
-              QUANTUM,
-              0,
-              "wrt",
-              "warning",
-              true,
-              wasAllotted
-                ? `Next in queue! Person ${head.id} got the chance to book Seat ${head.seat} and has ${QUANTUM} seconds (2 minutes) to pay or cancel.`
-                : `Seat ${head.seat} is held for Person ${head.id}! They have ${QUANTUM} seconds (2 minutes) to pay or cancel before time runs out.`
+              "HOLD_STARTED", head.id, "BUYER", head.seat, "CHECKOUT", HOLD_LIMIT, 0, "warning", true,
+              handedOff
+                ? `Your turn! Guest ${head.id} received Seat ${head.seat} and has ${HOLD_LIMIT} seconds (2 minutes) to complete payment or cancel.`
+                : `Seat ${head.seat} is held for Guest ${head.id}! They have ${HOLD_LIMIT} seconds (2 minutes) to pay or cancel before the hold expires.`
             );
 
             const intervalId = setInterval(() => {
-              if (!activeWriter || activeWriter.id !== head.id) {
+              if (!activeCheckout || activeCheckout.id !== head.id) {
                 clearInterval(intervalId);
                 timers.delete(intervalId);
                 return;
               }
-              activeWriter.elapsed += 1;
-              const sec = activeWriter.elapsed;
-              const timeLeft = Math.max(0, QUANTUM - sec);
-              const isMilestone = timeLeft === 90 || timeLeft === 60 || timeLeft === 30 || timeLeft === 10 || timeLeft === 5;
+              activeCheckout.elapsed += 1;
+              const sec = activeCheckout.elapsed;
+              const timeLeft = Math.max(0, HOLD_LIMIT - sec);
+              const milestone = timeLeft === 90 || timeLeft === 60 || timeLeft === 30 || timeLeft === 10 || timeLeft === 5;
 
               emit(
-                "TICK",
-                head.id,
-                "WRITER",
-                head.seat,
-                "PAYING",
-                timeLeft,
-                sec,
-                "wrt",
-                "muted",
-                isMilestone,
+                "HOLD_TICK", head.id, "BUYER", head.seat, "CHECKOUT", timeLeft, sec, "muted", milestone,
                 timeLeft === 60
-                  ? `1 minute left for Person ${head.id} to finish paying for Seat ${head.seat}.`
-                  : `Reminder: ${timeLeft} seconds left for Person ${head.id} to pay for Seat ${head.seat}.`
+                  ? `1 minute left for Guest ${head.id} to complete payment for Seat ${head.seat}.`
+                  : `Reminder: ${timeLeft} seconds left for Guest ${head.id} to pay for Seat ${head.seat}.`
               );
 
-              if (head.delay <= QUANTUM && sec >= head.delay) {
-                finishActiveWriter("SUCCESS");
-              } else if (sec >= QUANTUM) {
-                finishActiveWriter("TIMEOUT");
+              if (head.duration <= HOLD_LIMIT && sec >= head.duration) {
+                finishCheckout("BOOKED");
+              } else if (sec >= HOLD_LIMIT) {
+                finishCheckout("EXPIRED");
               }
             }, 1000);
             timers.add(intervalId);
-            activeWriter.tickInterval = intervalId;
+            activeCheckout.intervalId = intervalId;
             break;
           }
         }
       }
 
-      function enqueueReader() {
-        const id = nextId++;
-        stats.readers++;
+      function addBrowserGuest() {
+        const id = seqId++;
+        stats.browsers++;
         activeCount++;
-        fifoQueue.push({ id, role: "READER", seat: 0, delay: 1 });
-        emit("QUEUE_JOIN", id, "READER", 0, "QUEUED", 0, 0, "none", "info", true, `Person ${id} (Viewer) joined the line to look at available seats.`);
-        processQueue();
+        waitingQueue.push({ id, type: "BROWSER", seat: 0, duration: 1 });
+        emit("QUEUE_JOIN", id, "BROWSER", 0, "QUEUED", 0, 0, "info", true, `Guest ${id} opened the seat map to check open seats.`);
+        advanceQueue();
       }
 
-      function enqueueWriter(requestedSeat, delay) {
-        const id = nextId++;
-        stats.writers++;
+      function addBuyerGuest(requestedSeat, duration) {
+        const id = seqId++;
+        stats.buyers++;
         activeCount++;
 
         let seat = requestedSeat;
         if (!seat || seat < 1 || seat > 5) {
           const untouched = [];
           for (let i = 0; i < 5; i++) {
-            if (seats[i] === 0 && (!activeWriter || activeWriter.seat !== i + 1)) {
+            if (seats[i] === 0 && (!activeCheckout || activeCheckout.seat !== i + 1)) {
               untouched.push(i + 1);
             }
           }
           if (untouched.length > 0) {
             seat = untouched[Math.floor(Math.random() * untouched.length)];
-          } else if (activeWriter) {
-            seat = activeWriter.seat;
+          } else if (activeCheckout) {
+            seat = activeCheckout.seat;
           } else {
             seat = 1 + Math.floor(Math.random() * 5);
           }
         }
-        const effDelay = !delay || delay <= 0 ? QUANTUM + 5 : delay;
+        const effDuration = !duration || duration <= 0 ? HOLD_LIMIT + 5 : duration;
 
-        fifoQueue.push({ id, role: "WRITER", seat, delay: effDelay });
-        emit(
-          "QUEUE_JOIN",
-          id,
-          "WRITER",
-          seat,
-          "QUEUED",
-          QUANTUM,
-          0,
-          "none",
-          "info",
-          true,
-          `Person ${id} joined the waiting list for Seat ${seat} (First-Come, First-Served).`
-        );
-        processQueue();
+        waitingQueue.push({ id, type: "BUYER", seat, duration: effDuration });
+        emit("QUEUE_JOIN", id, "BUYER", seat, "QUEUED", HOLD_LIMIT, 0, "info", true, `Guest ${id} joined the waiting list for Seat ${seat}.`);
+        advanceQueue();
       }
 
-      function runDemo() {
+      function startDemo() {
         if (demoRunning) {
-          emit("KERNEL_BUSY", 0, "KERNEL", 0, "BUSY", 0, 0, "none", "warning", true, "Demo is already running right now.");
+          emit("BOOKING_BUSY", 0, "SYSTEM", 0, "BUSY", 0, 0, "warning", true, "A live demo is already running.");
           return;
         }
         demoRunning = true;
-        emit("SIM_STARTED", 0, "KERNEL", 0, "RUNNING", 0, 0, "none", "info", true, "Starting live Theater demo! Watch viewers browse, a ticket sell, and a live queue form for a seat being reserved.");
+        emit("DEMO_STARTED", 0, "SYSTEM", 0, "RUNNING", 0, 0, "info", true, "Starting live booking demo! Watch guests browse seats, complete a booking, and join a live waiting list.");
 
-        enqueueReader();
-        trackTimeout(() => enqueueReader(), 120);
-        trackTimeout(() => enqueueWriter(2, 3), 280);
+        addBrowserGuest();
+        schedule(() => addBrowserGuest(), 120);
+        schedule(() => addBuyerGuest(2, 3), 280);
 
-        trackTimeout(() => {
-          enqueueWriter(3, 999);
-          trackTimeout(() => enqueueWriter(3, 999), 160);
-          trackTimeout(() => enqueueWriter(3, 999), 320);
-          trackTimeout(() => {
+        schedule(() => {
+          addBuyerGuest(3, 999);
+          schedule(() => addBuyerGuest(3, 999), 160);
+          schedule(() => addBuyerGuest(3, 999), 320);
+          schedule(() => {
             demoRunning = false;
             emit(
-              "SIM_COMPLETE",
-              0,
-              "KERNEL",
-              0,
-              "RUNNING",
-              QUANTUM,
-              0,
-              "none",
-              "success",
-              true,
-              "Demo ready! Person 4 is reserving Seat 3 (2-min timer) with Person 5 & Person 6 waiting in line. Click 'Cancel Booking' or let 2 minutes run out to see Person 5 get the seat next!"
+              "DEMO_READY", 0, "SYSTEM", 0, "RUNNING", HOLD_LIMIT, 0, "success", true,
+              "Demo ready! Guest 4 is holding Seat 3 (2-min checkout) with Guest 5 & Guest 6 waiting in line. Cancel the hold or let the timer expire to see Guest 5 get Seat 3 next!"
             );
           }, 480);
         }, 4350);
@@ -679,56 +560,47 @@
       function resetAll() {
         if (activeCount > 0 || demoRunning) {
           emit(
-            "KERNEL_BUSY",
-            0,
-            "KERNEL",
-            0,
-            "BUSY",
-            0,
-            0,
-            "none",
-            "warning",
-            true,
-            `There are ${activeCount} active/waiting requests right now — confirm or cancel them first before resetting.`
+            "BOOKING_BUSY", 0, "SYSTEM", 0, "BUSY", 0, 0, "warning", true,
+            `There are ${activeCount} active or waiting guests right now — finish or cancel them before resetting.`
           );
           return;
         }
-        clearAllTimers();
+        clearTimers();
         seats = [0, 0, 0, 0, 0];
         seatOwners = [0, 0, 0, 0, 0];
-        readcnt = 0;
-        wrtLockedBy = null;
-        activeWriter = null;
-        turnstileId = 0;
-        turnstileRole = "NONE";
-        nextId = 1;
-        stats = { readers: 0, writers: 0, success: 0, timeouts: 0, conflicts: 0, cancelled: 0, allotted: 0 };
-        emit("KERNEL_RESET", 0, "KERNEL", 0, "READY", 0, 0, "none", "info", true, "Theater reset! All 5 seats are open again.");
+        activeBrowsing = 0;
+        lockHolder = null;
+        activeCheckout = null;
+        nextGuestId = 0;
+        nextGuestType = "NONE";
+        seqId = 1;
+        stats = { browsers: 0, buyers: 0, booked: 0, expired: 0, unavailable: 0, cancelled: 0, assigned_next: 0 };
+        emit("BOOKING_RESET", 0, "SYSTEM", 0, "READY", 0, 0, "info", true, "Show reset! All 5 seats are open for booking again.");
       }
 
       return {
         start() {
-          emit("KERNEL_INIT", 0, "KERNEL", 0, "READY", 0, 0, "none", "info", true, "Browser simulation engine started! Buyers get 120 seconds (2 minutes) to pay or cancel.");
-          runDemo();
+          emit("BOOKING_INIT", 0, "SYSTEM", 0, "READY", 0, 0, "info", true, "CineBook live web app ready! Each checkout hold lasts 120 seconds (2 minutes).");
+          startDemo();
         },
-        handleCommand(payload) {
+        handleAction(payload) {
           const action = String(payload.action || "").toUpperCase();
-          if (action === "DEMO") runDemo();
-          else if (action === "READ") enqueueReader();
-          else if (action === "WRITE") enqueueWriter(Number(payload.seat || 0), Number(payload.delay || 999));
+          if (action === "DEMO") startDemo();
+          else if (action === "BROWSE") addBrowserGuest();
+          else if (action === "RESERVE") addBuyerGuest(Number(payload.seat || 0), Number(payload.duration || 999));
           else if (action === "PAY") {
-            if (activeWriter) {
-              emit("PAYMENT_CONFIRMED", activeWriter.id, "WRITER", activeWriter.seat, "PAYING", 0, 0, "wrt", "cyan", true, `Payment received for Person ${activeWriter.id} on Seat ${activeWriter.seat}!`);
-              finishActiveWriter("SUCCESS");
+            if (activeCheckout) {
+              emit("PAYMENT_CONFIRMED", activeCheckout.id, "BUYER", activeCheckout.seat, "CHECKOUT", 0, 0, "cyan", true, `Payment received for Guest ${activeCheckout.id} on Seat ${activeCheckout.seat}!`);
+              finishCheckout("BOOKED");
             }
-          } else if (action === "CANCEL_ACTIVE") {
-            if (activeWriter) finishActiveWriter("CANCELLED");
-          } else if (action === "CANCEL_SEAT") {
+          } else if (action === "CANCEL_HOLD") {
+            if (activeCheckout) finishCheckout("CANCELLED");
+          } else if (action === "REFUND_SEAT") {
             const seatNum = Number(payload.seat || 0);
             if (seatNum >= 1 && seatNum <= 5) {
               activeCount++;
               pendingRefunds.push(seatNum);
-              processQueue();
+              advanceQueue();
             }
           } else if (action === "RESET") {
             resetAll();
@@ -737,12 +609,12 @@
       };
     }
 
-    function activateBrowserKernel() {
-      if (usingBrowserKernel) return;
-      usingBrowserKernel = true;
-      if (wsFallbackTimer) {
-        clearTimeout(wsFallbackTimer);
-        wsFallbackTimer = null;
+    function activateWebDemo() {
+      if (usingWebDemo) return;
+      usingWebDemo = true;
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
       }
       if (reconnectTimer) {
         clearTimeout(reconnectTimer);
@@ -753,33 +625,32 @@
         ws = null;
       }
 
-      resetLocalVisualization(true);
-      setWsStatus(true, "Live · Web Engine");
-      browserKernel = createBrowserKernel((ev) => handleKernelEvent(ev, false));
-      browserKernel.start();
+      resetView(true);
+      setLiveStatus(true, "Live · Web Demo");
+      localService = createLocalBookingService((ev) => handleBookingEvent(ev, false));
+      localService.start();
     }
 
-    function sendCommand(payload) {
-      if (usingBrowserKernel && browserKernel) {
-        browserKernel.handleCommand(payload);
+    function sendAction(payload) {
+      if (usingWebDemo && localService) {
+        localService.handleAction(payload);
         return;
       }
       if (!ws || ws.readyState !== WebSocket.OPEN) {
-        appendLog("warning", 0, "Bridge not running — switching to built-in Browser Engine...");
-        activateBrowserKernel();
-        if (browserKernel) browserKernel.handleCommand(payload);
+        activateWebDemo();
+        if (localService) localService.handleAction(payload);
         return;
       }
       ws.send(JSON.stringify(payload));
     }
 
-    function setWsStatus(connected, label) {
-      el.wsStatus.classList.toggle("connected", connected);
-      el.wsStatusText.textContent = label;
+    function setLiveStatus(connected, label) {
+      el.liveStatus.classList.toggle("connected", connected);
+      el.liveStatusText.textContent = label;
     }
 
     function connect() {
-      if (usingBrowserKernel) return;
+      if (usingWebDemo) return;
       if (reconnectTimer) {
         clearTimeout(reconnectTimer);
         reconnectTimer = null;
@@ -787,28 +658,27 @@
 
       const wsUrl = getConfiguredWsUrl();
       if (!wsUrl) {
-        activateBrowserKernel();
+        activateWebDemo();
         return;
       }
 
-      setWsStatus(false, "Connecting");
+      setLiveStatus(false, "Connecting");
       let opened = false;
       ws = new WebSocket(wsUrl);
 
-      /* If local WebSocket doesn't respond within 1.5s, fall back cleanly to Browser Engine */
-      wsFallbackTimer = setTimeout(() => {
-        if (!opened && !usingBrowserKernel) {
-          activateBrowserKernel();
+      fallbackTimer = setTimeout(() => {
+        if (!opened && !usingWebDemo) {
+          activateWebDemo();
         }
       }, 1500);
 
       ws.addEventListener("open", () => {
         opened = true;
-        if (wsFallbackTimer) {
-          clearTimeout(wsFallbackTimer);
-          wsFallbackTimer = null;
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
         }
-        setWsStatus(true, "Live · Connected");
+        setLiveStatus(true, "Live · Connected");
       });
 
       ws.addEventListener("message", (evt) => {
@@ -818,38 +688,38 @@
         } catch {
           return;
         }
-        if (msg.event === "BRIDGE_SNAPSHOT") {
+        if (msg.event === "BOOKING_SNAPSHOT") {
           handleSnapshot(msg);
         } else {
-          handleKernelEvent(msg, false);
+          handleBookingEvent(msg, false);
         }
       });
 
       ws.addEventListener("close", () => {
-        if (usingBrowserKernel) return;
+        if (usingWebDemo) return;
         if (!opened) {
-          activateBrowserKernel();
+          activateWebDemo();
           return;
         }
-        setWsStatus(false, "Reconnecting");
+        setLiveStatus(false, "Reconnecting");
         reconnectTimer = setTimeout(connect, 2000);
       });
 
       ws.addEventListener("error", () => {
-        if (!opened && !usingBrowserKernel) {
-          activateBrowserKernel();
+        if (!opened && !usingWebDemo) {
+          activateWebDemo();
         }
       });
     }
 
     function handleSnapshot(snapshot) {
-      resetLocalVisualization(false);
+      resetView(false);
       const history = Array.isArray(snapshot.history) ? snapshot.history : [];
       for (const item of history) {
-        handleKernelEvent(item, true);
+        handleBookingEvent(item, true);
       }
       if (snapshot.latest_state) {
-        syncSnapshotFields(snapshot.latest_state);
+        syncState(snapshot.latest_state);
         if (snapshot.latest_state.time_left !== undefined) {
           state.timeLeft = snapshot.latest_state.time_left;
         }
@@ -860,186 +730,191 @@
       }
     }
 
-    function resetLocalVisualization(clearLogs = true) {
+    function resetView(clearLogs = true) {
       state.seats = [0, 0, 0, 0, 0];
       state.seatOwners = [0, 0, 0, 0, 0];
-      state.pendingSeat = 0;
-      state.activeWriterId = 0;
-      state.wrtLocked = false;
-      state.wrtHolder = "NONE";
-      state.turnstileId = 0;
-      state.turnstileRole = "NONE";
-      state.readcnt = 0;
-      state.quantum = 120;
+      state.holdSeat = 0;
+      state.holdGuestId = 0;
+      state.holdLocked = false;
+      state.holdHolder = "NONE";
+      state.nextGuestId = 0;
+      state.nextGuestType = "NONE";
+      state.activeBrowsing = 0;
+      state.holdLimit = 120;
       state.timeLeft = 0;
       state.elapsed = 0;
       state.stats = {
-        readers: 0,
-        writers: 0,
-        success: 0,
-        timeouts: 0,
-        conflicts: 0,
+        browsers: 0,
+        buyers: 0,
+        booked: 0,
+        expired: 0,
+        unavailable: 0,
         cancelled: 0,
-        allotted: 0,
+        assigned_next: 0,
       };
-      state.processes.clear();
-      state.turnstilePulse = null;
-      state.story = "Theater reset! All 5 seats are open to book.";
+      state.guests.clear();
+      state.gatePulse = null;
+      state.statusMessage = "Show reset! All 5 seats are open for booking.";
       seqCounter = 0;
-      hideOverlay();
+      hideResultOverlay();
 
       if (clearLogs) {
-        el.terminalWindow.innerHTML = "";
+        el.activityLog.innerHTML = "";
       }
       renderAll();
     }
 
-    function syncSnapshotFields(ev) {
+    function syncState(ev) {
       if (Array.isArray(ev.seats) && ev.seats.length === 5) state.seats = ev.seats.slice();
       if (Array.isArray(ev.seat_owners) && ev.seat_owners.length === 5) state.seatOwners = ev.seat_owners.slice();
-      if (typeof ev.pending_seat === "number") state.pendingSeat = ev.pending_seat;
-      if (typeof ev.active_writer_id === "number") state.activeWriterId = ev.active_writer_id;
-      if (typeof ev.wrt_locked === "boolean") state.wrtLocked = ev.wrt_locked;
-      if (typeof ev.wrt_holder === "string") state.wrtHolder = ev.wrt_holder;
-      if (typeof ev.turnstile_id === "number") state.turnstileId = ev.turnstile_id;
-      if (typeof ev.turnstile_role === "string") state.turnstileRole = ev.turnstile_role;
-      if (typeof ev.readcnt === "number") state.readcnt = ev.readcnt;
-      if (typeof ev.quantum === "number" && ev.quantum > 0) state.quantum = ev.quantum;
+      if (typeof ev.hold_seat === "number") state.holdSeat = ev.hold_seat;
+      if (typeof ev.hold_guest_id === "number") state.holdGuestId = ev.hold_guest_id;
+      if (typeof ev.hold_locked === "boolean") state.holdLocked = ev.hold_locked;
+      if (typeof ev.hold_holder === "string") state.holdHolder = ev.hold_holder;
+      if (typeof ev.next_guest_id === "number") state.nextGuestId = ev.next_guest_id;
+      if (typeof ev.next_guest_type === "string") state.nextGuestType = ev.next_guest_type;
+      if (typeof ev.active_browsing === "number") state.activeBrowsing = ev.active_browsing;
+      if (typeof ev.hold_limit === "number" && ev.hold_limit > 0) state.holdLimit = ev.hold_limit;
       if (ev.stats) state.stats = { ...state.stats, ...ev.stats };
     }
 
-    function updateStoryFromEvent(ev) {
+    function updateStatusMessage(ev) {
       const name = ev.event;
-      const id = ev.id || 0;
+      const id = ev.guest_id || 0;
       const seat = ev.seat || 0;
 
-      if (name === "WRITER_LOCKED") {
-        state.story = ev.log || `Person ${id} is reserving Seat ${seat} (${formatMMSS(ev.time_left)} left). Click Confirm Payment, Cancel Booking, or + Join Waiting List.`;
-      } else if (name === "TICK" && state.activeWriterId > 0) {
-        const queued = Array.from(state.processes.values()).filter(
-          (p) => p.role === "WRITER" && p.status !== "EXECUTING" && p.seat === state.pendingSeat
+      if (name === "HOLD_STARTED") {
+        state.statusMessage = ev.log || `Guest ${id} is checking out Seat ${seat} (${formatMMSS(ev.time_left)} left).`;
+      } else if (name === "HOLD_TICK" && state.holdGuestId > 0) {
+        const waiting = Array.from(state.guests.values()).filter(
+          (g) => g.type === "BUYER" && g.status !== "CHECKOUT" && g.seat === state.holdSeat
         ).length;
-        state.story = queued > 0
-          ? `Person ${state.activeWriterId} is paying for Seat ${state.pendingSeat} (${formatMMSS(ev.time_left)} left) — ${queued} waiting in line for Seat ${state.pendingSeat}.`
-          : `Person ${state.activeWriterId} is paying for Seat ${state.pendingSeat} (${formatMMSS(ev.time_left)} left before 2-minute timeout).`;
-      } else if (name === "WRITER_SUCCESS") {
-        state.story = `Booked! Person ${id} confirmed payment for Seat ${seat}. Seat ${seat} is now sold.`;
-      } else if (name === "WRITER_CANCELLED" || name === "WRITER_TIMEOUT" || name === "WRITER_CONFLICT" || name === "TICKET_CANCELLED") {
-        state.story = ev.log || state.story;
-      } else if (name === "READER_READING") {
-        state.story =
-          state.readcnt > 1
-            ? `${state.readcnt} viewers are looking at the theater seats together.`
-            : `Person ${id} is viewing which seats are open.`;
-      } else if (name === "SIM_COMPLETE" || name === "KERNEL_RESET" || name === "KERNEL_INIT") {
-        state.story = ev.log || state.story;
+        state.statusMessage = waiting > 0
+          ? `Guest ${state.holdGuestId} is paying for Seat ${state.holdSeat} (${formatMMSS(ev.time_left)} left) — ${waiting} waiting in line for Seat ${state.holdSeat}.`
+          : `Guest ${state.holdGuestId} is paying for Seat ${state.holdSeat} (${formatMMSS(ev.time_left)} left before 2-minute hold expires).`;
+      } else if (name === "BOOKING_CONFIRMED") {
+        state.statusMessage = `Booked! Guest ${id} completed payment for Seat ${seat}.`;
+      } else if (
+        name === "HOLD_CANCELLED" ||
+        name === "HOLD_EXPIRED" ||
+        name === "SEAT_UNAVAILABLE" ||
+        name === "TICKET_REFUNDED" ||
+        name === "DEMO_READY" ||
+        name === "BOOKING_RESET" ||
+        name === "BOOKING_INIT"
+      ) {
+        state.statusMessage = ev.log || state.statusMessage;
+      } else if (name === "VIEW_START") {
+        state.statusMessage =
+          state.activeBrowsing > 1
+            ? `${state.activeBrowsing} guests are browsing open seats together.`
+            : `Guest ${id} is browsing open seats.`;
       }
     }
 
-    function handleKernelEvent(ev, isReplay) {
+    function handleBookingEvent(ev, isReplay) {
       const eventName = ev.event;
-      if (eventName === "KERNEL_RESET") {
-        resetLocalVisualization(true);
+      if (eventName === "BOOKING_RESET") {
+        resetView(true);
       }
 
-      syncSnapshotFields(ev);
+      syncState(ev);
 
-      const id = ev.id || 0;
-      const role = ev.role || "KERNEL";
+      const id = ev.guest_id || 0;
+      const type = ev.guest_type || "SYSTEM";
       const seat = ev.seat || 0;
 
       switch (eventName) {
         case "QUEUE_JOIN":
-          state.processes.set(id, { id, role, seat, status: "QUEUED", seq: ++seqCounter });
+          state.guests.set(id, { id, type, seat, status: "QUEUED", seq: ++seqCounter });
           break;
 
-        case "SEM_WAIT": {
-          const proc = state.processes.get(id) || { id, role, seat, seq: ++seqCounter };
-          proc.status = ev.status || "WAITING";
-          state.processes.set(id, proc);
+        case "WAITING_VIEW": {
+          const guest = state.guests.get(id) || { id, type, seat, seq: ++seqCounter };
+          guest.status = "WAITING";
+          state.guests.set(id, guest);
           break;
         }
 
-        case "TURNSTILE_PASS": {
-          const proc = state.processes.get(id) || { id, role, seat, seq: ++seqCounter };
-          proc.status = "AT_TURNSTILE";
-          state.processes.set(id, proc);
+        case "QUEUE_NEXT": {
+          const guest = state.guests.get(id) || { id, type, seat, seq: ++seqCounter };
+          guest.status = "NEXT_UP";
+          state.guests.set(id, guest);
 
-          if (!isReplay && role === "READER") {
-            state.turnstilePulse = { id, role, seat };
-            if (turnstilePulseTimer) clearTimeout(turnstilePulseTimer);
-            turnstilePulseTimer = setTimeout(() => {
-              state.turnstilePulse = null;
-              renderSemaphores();
+          if (!isReplay && type === "BROWSER") {
+            state.gatePulse = { id, type, seat };
+            if (gatePulseTimer) clearTimeout(gatePulseTimer);
+            gatePulseTimer = setTimeout(() => {
+              state.gatePulse = null;
+              renderHeaderStatus();
               renderQueue();
             }, 320);
           }
           break;
         }
 
-        case "READER_READING": {
-          const proc = state.processes.get(id) || { id, role: "READER", seat: 0, seq: ++seqCounter };
-          proc.status = "READING";
-          state.processes.set(id, proc);
+        case "VIEW_START": {
+          const guest = state.guests.get(id) || { id, type: "BROWSER", seat: 0, seq: ++seqCounter };
+          guest.status = "BROWSING";
+          state.guests.set(id, guest);
           break;
         }
 
-        case "READER_DONE":
-          state.processes.delete(id);
+        case "VIEW_END":
+          state.guests.delete(id);
           break;
 
-        case "WRITER_LOCKED": {
-          const proc = state.processes.get(id) || { id, role: "WRITER", seat, seq: ++seqCounter };
-          proc.status = "EXECUTING";
-          state.processes.set(id, proc);
-          state.timeLeft = ev.time_left ?? state.quantum;
+        case "HOLD_STARTED": {
+          const guest = state.guests.get(id) || { id, type: "BUYER", seat, seq: ++seqCounter };
+          guest.status = "CHECKOUT";
+          state.guests.set(id, guest);
+          state.timeLeft = ev.time_left ?? state.holdLimit;
           state.elapsed = ev.elapsed ?? 0;
-          if (!isReplay) hideOverlay();
+          if (!isReplay) hideResultOverlay();
           break;
         }
 
-        case "TICK":
+        case "HOLD_TICK":
           state.timeLeft = ev.time_left ?? state.timeLeft;
           state.elapsed = ev.elapsed ?? state.elapsed;
           break;
 
-        case "WRITER_SUCCESS":
-          state.processes.delete(id);
+        case "BOOKING_CONFIRMED":
+          state.guests.delete(id);
           state.timeLeft = 0;
           state.elapsed = ev.elapsed ?? 0;
           if (!isReplay) {
-            showOverlay("success", "BOOKING CONFIRMED", `Person ${id} paid in ${ev.elapsed}s and booked Seat ${seat}.`);
+            showResultOverlay("booked", "BOOKING CONFIRMED", `Guest ${id} paid in ${ev.elapsed}s and booked Seat ${seat}.`);
           }
           break;
 
-        case "WRITER_CANCELLED":
-          state.processes.delete(id);
+        case "HOLD_CANCELLED":
+          state.guests.delete(id);
           state.timeLeft = 0;
           state.elapsed = 0;
           if (!isReplay) {
-            showOverlay("cancelled", "BOOKING CANCELLED", ev.log || `Person ${id} cancelled Seat ${seat}. Passing turn next.`);
+            showResultOverlay("cancelled", "HOLD CANCELLED", ev.log || `Guest ${id} cancelled Seat ${seat}. Passing seat to the next guest.`);
           }
           break;
 
-        case "WRITER_TIMEOUT":
-          state.processes.delete(id);
+        case "HOLD_EXPIRED":
+          state.guests.delete(id);
           state.timeLeft = 0;
-          state.elapsed = state.quantum;
+          state.elapsed = state.holdLimit;
           if (!isReplay) {
-            showOverlay("timeout", "TIME'S UP (2 MINUTES)", ev.log || `Person ${id} timed out on Seat ${seat}.`);
+            showResultOverlay("expired", "HOLD EXPIRED (2 MIN)", ev.log || `Guest ${id}'s 2-minute hold expired on Seat ${seat}.`);
           }
           break;
 
-        case "WRITER_WAITLISTED":
-        case "WRITER_CONFLICT":
-          state.processes.delete(id);
+        case "SEAT_UNAVAILABLE":
+          state.guests.delete(id);
           break;
 
         default:
           break;
       }
 
-      updateStoryFromEvent(ev);
+      updateStatusMessage(ev);
 
       if (ev.log && ev.log_to_feed !== false) {
         appendLog(ev.log_level || "info", ev.timestamp_ms || 0, ev.log);
@@ -1051,64 +926,64 @@
     }
 
     function renderAll() {
-      renderSemaphores();
-      renderStory();
+      renderHeaderStatus();
+      renderStatusBanner();
       renderSeats();
       renderQueue();
-      renderScheduler();
+      renderCheckout();
       renderStats();
     }
 
-    function renderStory() {
-      el.storyText.textContent = state.story;
+    function renderStatusBanner() {
+      el.statusText.textContent = state.statusMessage;
     }
 
-    function renderSemaphores() {
-      el.semWrtPill.classList.remove("locked-writer", "locked-readers");
-      if (state.wrtLocked && state.wrtHolder === "WRITER") {
-        el.semWrtVal.textContent = `Person ${state.activeWriterId} Paying`;
-        el.semWrtPill.classList.add("locked-writer");
-      } else if (state.wrtLocked && state.wrtHolder === "READERS") {
-        el.semWrtVal.textContent = `${state.readcnt} Viewing`;
-        el.semWrtPill.classList.add("locked-readers");
+    function renderHeaderStatus() {
+      el.holdPill.classList.remove("is-checkout", "is-browsing");
+      if (state.holdLocked && state.holdHolder === "BUYER") {
+        el.holdVal.textContent = `Guest ${state.holdGuestId} Paying`;
+        el.holdPill.classList.add("is-checkout");
+      } else if (state.holdLocked && state.holdHolder === "BROWSERS") {
+        el.holdVal.textContent = `${state.activeBrowsing} Browsing`;
+        el.holdPill.classList.add("is-browsing");
       } else {
-        el.semWrtVal.textContent = "Free";
+        el.holdVal.textContent = "Available";
       }
 
-      const turnHolder =
-        state.turnstileId > 0
-          ? { id: state.turnstileId, role: state.turnstileRole }
-          : state.turnstilePulse;
+      const nextHolder =
+        state.nextGuestId > 0
+          ? { id: state.nextGuestId, type: state.nextGuestType }
+          : state.gatePulse;
 
-      if (turnHolder && turnHolder.id > 0) {
-        el.semTurnstileVal.textContent = `Person ${turnHolder.id}`;
-        el.semTurnstilePill.classList.add("active-turnstile");
+      if (nextHolder && nextHolder.id > 0) {
+        el.gateVal.textContent = `Guest ${nextHolder.id}`;
+        el.gatePill.classList.add("is-active-gate");
       } else {
-        el.semTurnstileVal.textContent = "Open";
-        el.semTurnstilePill.classList.remove("active-turnstile");
+        el.gateVal.textContent = "Open";
+        el.gatePill.classList.remove("is-active-gate");
       }
 
-      el.semReadcntVal.textContent = String(state.readcnt);
+      el.browsingVal.textContent = String(state.activeBrowsing);
     }
 
     function renderSeats() {
-      const frozenByWriter = state.wrtLocked && state.wrtHolder === "WRITER";
-      el.seatGridWrapper.classList.toggle("frozen", frozenByWriter);
+      const checkoutPaused = state.holdLocked && state.holdHolder === "BUYER";
+      el.seatGridWrapper.classList.toggle("is-paused", checkoutPaused);
 
-      if (frozenByWriter) {
-        el.freezeDetail.textContent = `Person ${state.activeWriterId} is currently paying for Seat ${state.pendingSeat} — others wait in line so nobody gets double-booked.`;
+      if (checkoutPaused) {
+        el.pauseDetail.textContent = `Guest ${state.holdGuestId} is currently paying for Seat ${state.holdSeat} — other guests wait in line so nobody gets double-booked.`;
       }
 
-      el.viewerIndicator.classList.toggle("active", state.readcnt > 0);
-      el.viewerText.textContent =
-        state.readcnt === 0
-          ? "Nobody is viewing seats right now"
-          : state.readcnt === 1
-          ? "1 person is viewing seats right now"
-          : `${state.readcnt} people are viewing seats together`;
+      el.browserIndicator.classList.toggle("active", state.activeBrowsing > 0);
+      el.browserText.textContent =
+        state.activeBrowsing === 0
+          ? "No guests browsing right now"
+          : state.activeBrowsing === 1
+          ? "1 guest is browsing open seats"
+          : `${state.activeBrowsing} guests are browsing open seats together`;
 
-      const waitingBuyers = Array.from(state.processes.values()).filter(
-        (p) => p.role === "WRITER" && p.status !== "EXECUTING"
+      const waitingBuyers = Array.from(state.guests.values()).filter(
+        (g) => g.type === "BUYER" && g.status !== "CHECKOUT"
       );
 
       const fragment = document.createDocumentFragment();
@@ -1117,19 +992,18 @@
         const seatNum = i + 1;
         const isBooked = state.seats[i] === 1;
         const ownerId = state.seatOwners[i] || 0;
-        const isPaying = !isBooked && state.pendingSeat === seatNum;
-        const seatQueueCount = waitingBuyers.filter((p) => p.seat === seatNum).length;
+        const isHolding = !isBooked && state.holdSeat === seatNum;
+        const seatWaitCount = waitingBuyers.filter((g) => g.seat === seatNum).length;
 
         const card = document.createElement("div");
         card.className = "seat-card ";
 
         if (isBooked) {
-          /* Already booked/sold seat: NO waiting list! Just Sold owner + optional Refund */
           card.className += "seat-booked";
           card.innerHTML = `
             <span class="seat-number">Seat ${seatNum}</span>
             <span class="seat-status-label">Booked</span>
-            <span class="seat-subnote">${ownerId > 0 ? `By Person ${ownerId}` : "Sold"}</span>
+            <span class="seat-subnote">${ownerId > 0 ? `By Guest ${ownerId}` : "Sold"}</span>
             <div class="seat-actions">
               <button type="button" class="seat-mini-btn seat-mini-waitlist" data-action="refund-seat">
                 Refund Ticket
@@ -1138,46 +1012,45 @@
           `;
           card.querySelector('[data-action="refund-seat"]').addEventListener("click", (e) => {
             e.stopPropagation();
-            sendCommand({ action: "CANCEL_SEAT", seat: seatNum });
+            sendAction({ action: "REFUND_SEAT", seat: seatNum });
           });
-        } else if (isPaying) {
-          /* Seat currently being reserved (Yellow): people can join its FCFS waiting list! */
-          card.className += "seat-paying";
+        } else if (isHolding) {
+          card.className += "seat-holding";
           card.innerHTML = `
-            ${seatQueueCount > 0 ? `<span class="seat-wait-badge">${seatQueueCount} in waiting list</span>` : ""}
+            ${seatWaitCount > 0 ? `<span class="seat-wait-badge">${seatWaitCount} waiting</span>` : ""}
             <span class="seat-number">Seat ${seatNum}</span>
-            <span class="seat-status-label">Person ${state.activeWriterId} Paying</span>
+            <span class="seat-status-label">Guest ${state.holdGuestId} Holding</span>
             <span class="seat-subnote">${formatMMSS(state.timeLeft)} left</span>
             <div class="seat-actions">
-              <button type="button" class="seat-mini-btn seat-mini-waitlist" data-action="join-queue">
-                + Join Waiting List
+              <button type="button" class="seat-mini-btn seat-mini-waitlist" data-action="join-waitlist">
+                + Join Waitlist
               </button>
-              <button type="button" class="seat-mini-btn seat-mini-cancel" data-action="cancel-active">
-                Cancel
+              <button type="button" class="seat-mini-btn seat-mini-cancel" data-action="cancel-hold">
+                Cancel Hold
               </button>
             </div>
           `;
-          card.querySelector('[data-action="join-queue"]').addEventListener("click", (e) => {
+          card.querySelector('[data-action="join-waitlist"]').addEventListener("click", (e) => {
             e.stopPropagation();
-            const delay = Number(el.writerDelayMode.value || 999);
-            sendCommand({ action: "WRITE", seat: seatNum, delay });
+            const duration = Number(el.durationMode.value || 999);
+            sendAction({ action: "RESERVE", seat: seatNum, duration });
           });
-          card.querySelector('[data-action="cancel-active"]').addEventListener("click", (e) => {
+          card.querySelector('[data-action="cancel-hold"]').addEventListener("click", (e) => {
             e.stopPropagation();
-            sendCommand({ action: "CANCEL_ACTIVE" });
+            sendAction({ action: "CANCEL_HOLD" });
           });
         } else {
-          card.className += "seat-free";
-          card.title = `Click to start reserving Seat ${seatNum}`;
+          card.className += "seat-open";
+          card.title = `Click to reserve Seat ${seatNum}`;
           card.innerHTML = `
-            ${seatQueueCount > 0 ? `<span class="seat-wait-badge">${seatQueueCount} queued</span>` : ""}
+            ${seatWaitCount > 0 ? `<span class="seat-wait-badge">${seatWaitCount} in line</span>` : ""}
             <span class="seat-number">Seat ${seatNum}</span>
             <span class="seat-status-label">Open</span>
             <span class="seat-subnote">Click to reserve</span>
           `;
           card.addEventListener("click", () => {
-            const delay = Number(el.writerDelayMode.value || 999);
-            sendCommand({ action: "WRITE", seat: seatNum, delay });
+            const duration = Number(el.durationMode.value || 999);
+            sendAction({ action: "RESERVE", seat: seatNum, duration });
           });
         }
 
@@ -1188,161 +1061,161 @@
     }
 
     function renderQueue() {
-      const allProcs = Array.from(state.processes.values()).sort((a, b) => a.seq - b.seq);
-      const activeReaders = allProcs.filter((p) => p.status === "READING");
-      const waitingProcs = allProcs.filter((p) => p.status !== "READING" && p.status !== "EXECUTING");
+      const allGuests = Array.from(state.guests.values()).sort((a, b) => a.seq - b.seq);
+      const activeBrowsers = allGuests.filter((g) => g.status === "BROWSING");
+      const waitingGuests = allGuests.filter((g) => g.status !== "BROWSING" && g.status !== "CHECKOUT");
 
-      let turnstileProc = null;
-      if (state.turnstileId > 0) {
-        turnstileProc = allProcs.find((p) => p.id === state.turnstileId) || {
-          id: state.turnstileId,
-          role: state.turnstileRole,
+      let nextGuest = null;
+      if (state.nextGuestId > 0) {
+        nextGuest = allGuests.find((g) => g.id === state.nextGuestId) || {
+          id: state.nextGuestId,
+          type: state.nextGuestType,
           seat: 0,
-          status: "AT_TURNSTILE",
+          status: "NEXT_UP",
         };
-      } else if (state.turnstilePulse) {
-        turnstileProc = { ...state.turnstilePulse, status: "AT_TURNSTILE" };
-      } else if (waitingProcs.length > 0) {
-        turnstileProc = waitingProcs[0];
+      } else if (state.gatePulse) {
+        nextGuest = { ...state.gatePulse, status: "NEXT_UP" };
+      } else if (waitingGuests.length > 0) {
+        nextGuest = waitingGuests[0];
       }
 
-      el.turnstileZone.classList.toggle("occupied", Boolean(turnstileProc));
-      if (turnstileProc) {
-        el.turnstileSlot.innerHTML = "";
-        el.turnstileSlot.appendChild(createProcessToken(turnstileProc, 1));
+      el.nextGuestZone.classList.toggle("occupied", Boolean(nextGuest));
+      if (nextGuest) {
+        el.nextGuestSlot.innerHTML = "";
+        el.nextGuestSlot.appendChild(createGuestToken(nextGuest, 1));
       } else {
-        el.turnstileSlot.innerHTML = '<span class="muted-text">Gate is open — nobody waiting right now</span>';
+        el.nextGuestSlot.innerHTML = '<span class="muted-text">Line is empty — nobody waiting right now</span>';
       }
 
-      const lineProcs = waitingProcs.filter((p) => !turnstileProc || p.id !== turnstileProc.id);
-      if (lineProcs.length === 0) {
-        el.fcfsQueueList.innerHTML = '<div class="empty-msg">Nobody else waiting in line right now</div>';
+      const rest = waitingGuests.filter((g) => !nextGuest || g.id !== nextGuest.id);
+      if (rest.length === 0) {
+        el.waitingQueueList.innerHTML = '<div class="empty-msg">No other guests waiting right now</div>';
       } else {
         const frag = document.createDocumentFragment();
-        lineProcs.forEach((proc, idx) => {
-          frag.appendChild(createProcessToken(proc, idx + 2));
+        rest.forEach((guest, idx) => {
+          frag.appendChild(createGuestToken(guest, idx + 2));
         });
-        el.fcfsQueueList.replaceChildren(frag);
+        el.waitingQueueList.replaceChildren(frag);
       }
 
-      if (activeReaders.length === 0) {
-        el.activeReadersChips.innerHTML = '<span class="muted-text">None</span>';
+      if (activeBrowsers.length === 0) {
+        el.activeBrowsingChips.innerHTML = '<span class="muted-text">None</span>';
       } else {
         const frag = document.createDocumentFragment();
-        for (const r of activeReaders) {
+        for (const g of activeBrowsers) {
           const chip = document.createElement("span");
-          chip.className = "reader-chip";
-          chip.textContent = `Person ${r.id} (Viewing)`;
+          chip.className = "browsing-chip";
+          chip.textContent = `Guest ${g.id} (Browsing)`;
           frag.appendChild(chip);
         }
-        el.activeReadersChips.replaceChildren(frag);
+        el.activeBrowsingChips.replaceChildren(frag);
       }
 
-      el.queueWaitingCount.textContent = String(waitingProcs.length);
+      el.queueWaitingCount.textContent = String(waitingGuests.length);
     }
 
-    function createProcessToken(proc, position) {
+    function createGuestToken(guest, position) {
       const token = document.createElement("div");
-      const isWriter = proc.role === "WRITER";
-      token.className = `proc-token ${isWriter ? "role-writer" : "role-reader"}`;
+      const isBuyer = guest.type === "BUYER";
+      token.className = `guest-token ${isBuyer ? "type-buyer" : "type-browser"}`;
 
       const posPrefix = position ? `#${position} · ` : "";
-      const label = isWriter ? `${posPrefix}Person ${proc.id} (Buyer)` : `${posPrefix}Person ${proc.id} (Viewer)`;
-      const avatar = isWriter ? "B" : "V";
+      const label = isBuyer ? `${posPrefix}Guest ${guest.id} (Buyer)` : `${posPrefix}Guest ${guest.id} (Browsing)`;
+      const avatar = isBuyer ? "B" : "V";
 
-      const statusMap = {
-        QUEUED: "Waiting in FCFS line",
-        WAITING_TURNSTILE: "Waiting in FCFS line",
-        AT_TURNSTILE: isWriter ? "Next in line at front gate" : "Walking through gate",
-        WAITING_MUTEX: "Checking viewer count",
-        WAITING_WRT: "Next to go when buyer finishes",
-        WAITING_MUTEX_EXIT: "Finishing viewing",
-      };
+      const stateText =
+        guest.status === "NEXT_UP"
+          ? isBuyer
+            ? "Next to check out when hold ends"
+            : "Opening seat map"
+          : guest.status === "WAITING"
+          ? "Waiting for checkout to finish"
+          : "Waiting in arrival order";
 
-      const sub = (isWriter && proc.seat ? `For Seat ${proc.seat} · ` : "") + (statusMap[proc.status] || proc.status);
+      const sub = (isBuyer && guest.seat ? `For Seat ${guest.seat} · ` : "") + stateText;
 
       token.innerHTML = `
-        <span class="proc-avatar">${avatar}</span>
-        <span class="proc-meta">
-          <span class="proc-name">${label}</span>
-          <span class="proc-state">${sub}</span>
+        <span class="guest-avatar">${avatar}</span>
+        <span class="guest-meta">
+          <span class="guest-name">${label}</span>
+          <span class="guest-state">${sub}</span>
         </span>
       `;
       return token;
     }
 
-    function renderScheduler() {
-      const isPaying = state.activeWriterId > 0 && state.pendingSeat > 0;
-      const quantum = state.quantum || 120;
+    function renderCheckout() {
+      const isHolding = state.holdGuestId > 0 && state.holdSeat > 0;
+      const limit = state.holdLimit || 120;
 
-      el.circularTimer.classList.toggle("paying", isPaying);
-      el.circularTimer.classList.toggle("critical", isPaying && state.timeLeft <= 15);
-      el.timerUnit.textContent = `${Math.round(quantum / 60)}-MIN LIMIT`;
+      el.circularTimer.classList.toggle("is-holding", isHolding);
+      el.circularTimer.classList.toggle("is-urgent", isHolding && state.timeLeft <= 15);
+      el.timerUnit.textContent = `${Math.round(limit / 60)}-MIN HOLD`;
 
-      if (isPaying) {
-        const ratio = Math.max(0, Math.min(1, state.timeLeft / quantum));
+      if (isHolding) {
+        const ratio = Math.max(0, Math.min(1, state.timeLeft / limit));
         const offset = CIRCUMFERENCE * (1 - ratio);
         el.timerProgress.style.strokeDashoffset = offset.toFixed(2);
         el.timerSeconds.textContent = formatMMSS(state.timeLeft);
 
-        const elapsedRatio = Math.max(0, Math.min(100, (state.elapsed / quantum) * 100));
-        el.quantumBarFill.style.width = `${elapsedRatio}%`;
-        el.quantumFraction.textContent = `${formatMMSS(state.elapsed)} / ${formatMMSS(quantum)}`;
+        const elapsedRatio = Math.max(0, Math.min(100, (state.elapsed / limit) * 100));
+        el.holdBarFill.style.width = `${elapsedRatio}%`;
+        el.holdFraction.textContent = `${formatMMSS(state.elapsed)} / ${formatMMSS(limit)}`;
 
-        el.cpuStatePill.textContent = "PAYING NOW";
-        el.cpuStatePill.className = "cpu-status-tag running";
-        el.cpuSeatTag.textContent = `Holding Seat ${state.pendingSeat}`;
-        el.cpuThreadName.textContent = `Person ${state.activeWriterId} is paying for Seat ${state.pendingSeat}`;
-        el.cpuSubtext.innerHTML =
-          `They have <strong>${formatMMSS(state.timeLeft)}</strong> left to finish paying, or click <strong>Cancel Booking</strong> to pass the turn to the next person in line.`;
+        el.checkoutStatePill.textContent = "CHECKING OUT";
+        el.checkoutStatePill.className = "checkout-status-tag running";
+        el.checkoutSeatTag.textContent = `Holding Seat ${state.holdSeat}`;
+        el.checkoutGuestName.textContent = `Guest ${state.holdGuestId} is paying for Seat ${state.holdSeat}`;
+        el.checkoutSubtext.innerHTML =
+          `They have <strong>${formatMMSS(state.timeLeft)}</strong> left to complete payment, or click <strong>Cancel Hold</strong> to pass Seat ${state.holdSeat} to the next guest.`;
         el.btnPayNow.disabled = false;
-        el.btnCancelActive.disabled = false;
+        el.btnCancelHold.disabled = false;
       } else {
         el.timerProgress.style.strokeDashoffset = CIRCUMFERENCE.toFixed(2);
-        el.timerSeconds.textContent = formatMMSS(quantum);
-        el.quantumBarFill.style.width = "0%";
-        el.quantumFraction.textContent = `00:00 / ${formatMMSS(quantum)}`;
+        el.timerSeconds.textContent = formatMMSS(limit);
+        el.holdBarFill.style.width = "0%";
+        el.holdFraction.textContent = `00:00 / ${formatMMSS(limit)}`;
 
-        el.cpuStatePill.textContent = "IDLE";
-        el.cpuStatePill.className = "cpu-status-tag";
-        el.cpuSeatTag.textContent = "No active payment";
-        el.cpuThreadName.textContent = "Waiting for someone to start booking...";
-        el.cpuSubtext.innerHTML =
-          `Each buyer gets <strong>2 minutes (${quantum}s)</strong> to pay or cancel. If time runs out, the seat is freed for the next person in line.`;
+        el.checkoutStatePill.textContent = "IDLE";
+        el.checkoutStatePill.className = "checkout-status-tag";
+        el.checkoutSeatTag.textContent = "No active checkout";
+        el.checkoutGuestName.textContent = "Waiting for a guest to select a seat...";
+        el.checkoutSubtext.innerHTML =
+          `Each guest gets <strong>2 minutes (${limit}s)</strong> to complete payment or cancel. If time runs out, the seat goes to the next guest in line.`;
         el.btnPayNow.disabled = true;
-        el.btnCancelActive.disabled = true;
+        el.btnCancelHold.disabled = true;
       }
     }
 
     function renderStats() {
-      el.statReaders.textContent = String(state.stats.readers || 0);
-      el.statWriters.textContent = String(state.stats.writers || 0);
-      el.statSuccess.textContent = String(state.stats.success || 0);
+      el.statBrowsers.textContent = String(state.stats.browsers || 0);
+      el.statBuyers.textContent = String(state.stats.buyers || 0);
+      el.statBooked.textContent = String(state.stats.booked || 0);
       el.statCancelled.textContent = String(state.stats.cancelled || 0);
-      el.statAllotted.textContent = String(state.stats.allotted || 0);
-      el.statTimeouts.textContent = String(state.stats.timeouts || 0);
+      el.statAssigned.textContent = String(state.stats.assigned_next || 0);
+      el.statExpired.textContent = String(state.stats.expired || 0);
     }
 
-    function showOverlay(kind, title, desc) {
+    function showResultOverlay(kind, title, desc) {
       if (overlayTimer) clearTimeout(overlayTimer);
-      el.csTitle.textContent = title;
-      el.csDesc.textContent = desc;
+      el.resultTitle.textContent = title;
+      el.resultDesc.textContent = desc;
       const cls =
-        kind === "timeout"
-          ? "visible-timeout"
+        kind === "expired"
+          ? "visible-expired"
           : kind === "cancelled"
           ? "visible-cancelled"
-          : "visible-success";
-      el.contextSwitchOverlay.className = `context-switch-overlay ${cls}`;
-      overlayTimer = setTimeout(hideOverlay, kind === "success" ? 1300 : 2100);
+          : "visible-booked";
+      el.resultOverlay.className = `result-overlay ${cls}`;
+      overlayTimer = setTimeout(hideResultOverlay, kind === "booked" ? 1300 : 2100);
     }
 
-    function hideOverlay() {
+    function hideResultOverlay() {
       if (overlayTimer) {
         clearTimeout(overlayTimer);
         overlayTimer = null;
       }
-      el.contextSwitchOverlay.className = "context-switch-overlay";
+      el.resultOverlay.className = "result-overlay";
     }
 
     function appendLog(level, timestampMs, message) {
@@ -1359,28 +1232,28 @@
       msgSpan.textContent = message;
 
       line.append(tsSpan, msgSpan);
-      el.terminalWindow.appendChild(line);
+      el.activityLog.appendChild(line);
 
-      while (el.terminalWindow.childElementCount > MAX_TERMINAL_LINES) {
-        el.terminalWindow.removeChild(el.terminalWindow.firstElementChild);
+      while (el.activityLog.childElementCount > MAX_LOG_LINES) {
+        el.activityLog.removeChild(el.activityLog.firstElementChild);
       }
 
       if (el.chkAutoscroll.checked) {
-        el.terminalWindow.scrollTop = el.terminalWindow.scrollHeight;
+        el.activityLog.scrollTop = el.activityLog.scrollHeight;
       }
     }
 
-    el.btnDemo.addEventListener("click", () => sendCommand({ action: "DEMO" }));
-    el.btnRead.addEventListener("click", () => sendCommand({ action: "READ" }));
-    el.btnWriteRandom.addEventListener("click", () => {
-      const delay = Number(el.writerDelayMode.value || 999);
-      sendCommand({ action: "WRITE", seat: 0, delay });
+    el.btnDemo.addEventListener("click", () => sendAction({ action: "DEMO" }));
+    el.btnBrowse.addEventListener("click", () => sendAction({ action: "BROWSE" }));
+    el.btnReserveRandom.addEventListener("click", () => {
+      const duration = Number(el.durationMode.value || 999);
+      sendAction({ action: "RESERVE", seat: 0, duration });
     });
-    el.btnPayNow.addEventListener("click", () => sendCommand({ action: "PAY" }));
-    el.btnCancelActive.addEventListener("click", () => sendCommand({ action: "CANCEL_ACTIVE" }));
-    el.btnReset.addEventListener("click", () => sendCommand({ action: "RESET" }));
+    el.btnPayNow.addEventListener("click", () => sendAction({ action: "PAY" }));
+    el.btnCancelHold.addEventListener("click", () => sendAction({ action: "CANCEL_HOLD" }));
+    el.btnReset.addEventListener("click", () => sendAction({ action: "RESET" }));
     el.btnClearLogs.addEventListener("click", () => {
-      el.terminalWindow.innerHTML = "";
+      el.activityLog.innerHTML = "";
     });
 
     el.timerProgress.style.strokeDasharray = CIRCUMFERENCE.toFixed(2);
@@ -1393,7 +1266,7 @@
      BOOT
      ========================================================================== */
   initReveals();
-  initSimulator();
+  initBookingApp();
 
   window.addEventListener("load", () => {
     measureWordmarkHalves();
